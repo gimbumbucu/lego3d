@@ -1333,6 +1333,7 @@ export class BrickStudioApp {
       });
     }
 
+    const categoryTabsContainer = document.querySelector('.category-tabs');
     const categoryTabs = document.querySelectorAll('.category-tab');
     categoryTabs.forEach(tab => {
       tab.addEventListener('click', () => {
@@ -1340,9 +1341,21 @@ export class BrickStudioApp {
         tab.classList.add('active');
         this.currentCategory = tab.dataset.category;
         this.renderBrickList(this.currentCategory);
+        tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       });
     });
     this.renderBrickList('brick');
+
+    // Category Tabs Left / Right arrow navigation buttons
+    document.getElementById('btn-tabs-prev')?.addEventListener('click', () => {
+      categoryTabsContainer?.scrollBy({ left: -140, behavior: 'smooth' });
+    });
+    document.getElementById('btn-tabs-next')?.addEventListener('click', () => {
+      categoryTabsContainer?.scrollBy({ left: 140, behavior: 'smooth' });
+    });
+
+    // Horizontal Mouse Wheel & Drag-to-Scroll for all horizontal bars
+    this.setupHorizontalScrollControls();
 
     document.getElementById('btn-rotate')?.addEventListener('click', () => this.rotateCurrentBrick());
     document.getElementById('btn-mobile-rotate')?.addEventListener('click', () => this.rotateCurrentBrick());
@@ -1563,6 +1576,49 @@ export class BrickStudioApp {
     this.updateRotateUI();
     this.updateHistoryButtons();
     this.updateMobilePill();
+  }
+
+  setupHorizontalScrollControls() {
+    const containers = [
+      document.querySelector('.category-tabs'),
+      document.querySelector('.palette-wrapper'),
+      document.getElementById('color-palette'),
+      document.querySelector('.header-actions')
+    ].filter(Boolean);
+
+    containers.forEach(container => {
+      // 1. Mouse Wheel Scroll (Translates vertical wheel deltaY to horizontal scrollLeft)
+      container.addEventListener('wheel', (e) => {
+        if (e.deltaY !== 0) {
+          e.preventDefault();
+          container.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+
+      // 2. Click and Drag to Scroll for Desktop Mouse
+      let isDown = false;
+      let startX = 0;
+      let scrollStart = 0;
+
+      container.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return; // Left mouse button only
+        isDown = true;
+        startX = e.pageX - container.offsetLeft;
+        scrollStart = container.scrollLeft;
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDown = false;
+      });
+
+      container.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - container.offsetLeft;
+        const walk = (x - startX) * 1.3;
+        container.scrollLeft = scrollStart - walk;
+      });
+    });
   }
 
   renderBrickList(category) {

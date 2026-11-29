@@ -393,18 +393,71 @@ body, html {
   min-width: 32px;
 }
 
-/* Category Tabs */
+/* Category Tabs with Scroll Controls */
+.category-tabs-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-panel);
+}
+
+.tabs-scroll-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 2;
+  transition: all 0.15s ease;
+  user-select: none;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+.tabs-scroll-btn:hover {
+  background: rgba(56, 189, 248, 0.25);
+  color: #38bdf8;
+}
+
 .category-tabs {
   display: flex;
-  padding: 6px 8px 0;
+  flex: 1;
+  padding: 6px 4px 4px;
   gap: 4px;
-  border-bottom: 1px solid var(--border-color);
   overflow-x: auto;
-  scrollbar-width: none;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  cursor: grab;
+  user-select: none;
+}
+
+.category-tabs:active {
+  cursor: grabbing;
 }
 
 .category-tabs::-webkit-scrollbar {
-  display: none;
+  height: 4px;
+}
+
+.category-tabs::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.category-tabs::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+}
+
+.category-tabs::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.7);
 }
 
 .category-tab {
