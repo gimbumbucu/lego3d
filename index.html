@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>브릭 스튜디오 3D (Brick Studio 3D) - 웹 레고 조립기</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧱</text></svg>">
+</head>
+
+<body>
+  <div id="app">
+    <!-- 3D WebGL Canvas Layer -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay Layer -->
+    <div class="ui-layer">
+      <!-- Top Navigation Header -->
+      <header class="app-header interactive">
+        <div class="header-left">
+          <div class="logo-container">
+            <span class="lego-badge-logo">LEGO</span>
+            <span class="app-title">브릭 스튜디오 3D</span>
+          </div>
+
+          <!-- Active Project Title Pill (Desktop) -->
+          <div id="project-title-pill" class="project-title-pill desktop-only" title="클릭하여 프로젝트 이름 변경">
+            <span class="project-icon">📁</span>
+            <span id="current-project-name">나의 첫 번째 레고 작품</span>
+            <span class="edit-icon">✎</span>
+          </div>
+
+          <div class="stat-pill">
+            <span>🧩</span>
+            <span id="stat-brick-count">0</span>개
+          </div>
+        </div>
+
+        <!-- Desktop Action Buttons -->
+        <div class="header-actions desktop-only">
+          <button id="btn-undo" class="btn" title="실행 취소 (Ctrl+Z)" disabled>
+            <span>↩️</span>
+          </button>
+          <button id="btn-redo" class="btn" title="다시 실행 (Ctrl+Y)" disabled>
+            <span>↪️</span>
+          </button>
+          <button id="btn-new-project" class="btn btn-secondary" title="새 프로젝트 만들기">
+            <span>➕</span> 새 프로젝트
+          </button>
+          <button id="btn-save-project" class="btn btn-primary" title="현재 프로젝트 저장 (Ctrl+S)">
+            <span>💾</span> 저장
+          </button>
+          <button id="btn-share-link" class="btn btn-highlight" title="어디서든 열리는 고정 공유 링크 복사">
+            <span>🔗</span> 링크 복사
+          </button>
+          <button id="btn-auto-rotate" class="btn" title="360도 자동 회전 쇼케이스 켜기/끄기">
+            <span>🔄</span> 360° 회전
+          </button>
+          <button id="btn-share-link" class="btn btn-highlight" title="어디서든 열리는 고정 공유 링크 복사">
+            <span>🔗</span> 링크 복사
+          </button>
+          <button id="btn-auto-rotate" class="btn" title="360도 자동 회전 쇼케이스 켜기/끄기">
+            <span>🔄</span> 360° 회전
+          </button>
+          <button id="btn-open-projects" class="btn" title="내 프로젝트 보관함 열기">
+            <span>📁</span> 보관함
+          </button>
+          <button id="btn-open-presets" class="btn btn-highlight" title="완성작 모델 갤러리">
+            <span>📂</span> 프리셋
+          </button>
+          <button id="btn-snapshot" class="btn" title="고화질 사진 촬영">
+            <span>📸</span> 사진
+          </button>
+          <button id="btn-camera-reset" class="btn" title="카메라 시점 초기화 (스페이스바)">
+            <span>🎯</span> 시점
+          </button>
+          <button id="btn-clear" class="btn" title="모든 브릭 비우기">
+            <span>🧹</span>
+          </button>
+          <button id="btn-sound-toggle" class="btn" title="효과음 켜기/끄기">
+            🔊
+          </button>
+          <button id="btn-help" class="btn" title="조작 방법 및 가이드">
+            <span>❓</span>
+          </button>
+        </div>
+
+        <!-- Mobile Header Quick Controls -->
+        <div class="header-actions mobile-only">
+          <button id="btn-mobile-undo" class="btn icon-only-btn" title="실행 취소" disabled>
+            <span>↩️</span>
+          </button>
+          <button id="btn-mobile-redo" class="btn icon-only-btn" title="다시 실행" disabled>
+            <span>↪️</span>
+          </button>
+          <button id="btn-mobile-save" class="btn btn-primary icon-only-btn" title="현재 프로젝트 저장">
+            <span>💾</span>
+          </button>
+          <button id="btn-mobile-menu" class="btn btn-highlight" title="전체 메뉴 열기">
+            <span>☰</span> 메뉴
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Layout Body -->
+      <div class="main-content">
+        <!-- Sidebar / Bottom Drawer for Bricks & Tools -->
+        <aside id="brick-drawer" class="left-sidebar interactive">
+          <!-- Drawer Header for Mobile -->
+          <div class="drawer-header mobile-only">
+            <span class="drawer-title">🧱 레고 블록 선택</span>
+            <button id="btn-close-drawer" class="btn-close-small">✕ 닫기</button>
+          </div>
+
+          <!-- Mode Switcher with 360 Orbit Mode -->
+          <div class="mode-switcher">
+            <button class="mode-btn active" data-mode="build" title="조립 모드 (B)">
+              <span class="mode-icon">🔨</span>
+              <span>조립</span>
+              <span class="key-hint">[B]</span>
+            </button>
+            <button class="mode-btn" data-mode="orbit" title="360도 둘러보기 모드 (V)">
+              <span class="mode-icon">🔄</span>
+              <span>360°</span>
+              <span class="key-hint">[V]</span>
+            </button>
+            <button class="mode-btn" data-mode="paint" title="색칠 모드 (P)">
+              <span class="mode-icon">🎨</span>
+              <span>페인트</span>
+              <span class="key-hint">[P]</span>
+            </button>
+            <button class="mode-btn" data-mode="delete" title="삭제 모드 (E)">
+              <span class="mode-icon">🗑️</span>
+              <span>삭제</span>
+              <span class="key-hint">[E]</span>
+            </button>
+            <button class="mode-btn" data-mode="select" title="선택 모드 (S)">
+              <span class="mode-icon">🔍</span>
+              <span>선택</span>
+              <span class="key-hint">[S]</span>
+            </button>
+          </div>
+
+          <!-- Rotation Controller -->
+          <div class="rotation-bar">
+            <div class="rotation-bar-label">
+              <span>부품 각도</span>
+              <span id="rotation-degree" class="degree-pill">0°</span>
+            </div>
+            <button id="btn-rotate" class="btn" title="브릭 90도 회전 (R)">
+              <span>🔄</span> 부품 회전 [R]
+            </button>
+          </div>
+
+          <!-- Brick Categories -->
+          <div class="category-tabs">
+            <button class="category-tab active" data-category="brick">기본 브릭</button>
+            <button class="category-tab" data-category="plate">플레이트</button>
+            <button class="category-tab" data-category="special">특수 부품</button>
+          </div>
+
+          <!-- Brick Grid List with Visual 3D Block Illustrations -->
+          <div id="brick-selector-list" class="brick-selector-container">
+            <!-- Populated via JavaScript with 3D SVG block illustrations -->
+          </div>
+        </aside>
+
+        <!-- Mobile Floating Control Pill & Placement Button -->
+        <div class="mobile-floating-dock mobile-only interactive">
+          <!-- Current Brick Preview & Drawer Open Button -->
+          <button id="btn-mobile-brick-drawer" class="mobile-brick-selector-pill">
+            <div id="mobile-current-brick-icon" class="mobile-current-icon"></div>
+            <div class="mobile-brick-pill-info">
+              <span id="mobile-current-brick-name">2×4 브릭</span>
+              <span class="mobile-pill-hint">부품 변경 ▾</span>
+            </div>
+          </button>
+
+          <!-- 360 Auto-Rotate Button on Mobile -->
+          <button id="btn-mobile-auto-rotate" class="btn mobile-quick-btn" title="360도 자동 회전 토글">
+            <span>🔄</span> 360°
+          </button>
+
+          <!-- Rotate Brick Button on Mobile -->
+          <button id="btn-mobile-rotate" class="btn mobile-quick-btn" title="부품 90도 회전">
+            <span>↻</span> <span id="mobile-rotation-degree">0°</span>
+          </button>
+
+          <!-- Place Action Button on Mobile (Build Mode) -->
+          <button id="btn-mobile-place" class="btn btn-primary mobile-place-btn" title="현재 위치에 브릭 조립">
+            <span>🔨</span> 조립하기
+          </button>
+        </div>
+
+        <!-- Floating Step-by-Step Guide HUD -->
+        <div id="guide-hud" class="guide-hud-panel interactive hidden">
+          <div class="guide-hud-header">
+            <span class="guide-title" id="guide-title">조립 설명서</span>
+            <button id="btn-guide-exit" class="btn" style="padding: 2px 8px; font-size: 11px;">✕ 종료</button>
+          </div>
+          <div class="guide-progress-bar-container">
+            <div id="guide-progress-bar" class="guide-progress-bar"></div>
+          </div>
+          <div class="guide-step-count" id="guide-step-count">단계 1 / 6</div>
+          <div class="guide-step-desc" id="guide-step-desc">설명...</div>
+          <div class="guide-actions">
+            <button id="btn-guide-prev" class="btn" style="flex: 1;">◀ 이전</button>
+            <button id="btn-guide-next" class="btn btn-primary" style="flex: 1.5;">다음 조립 ▶</button>
+          </div>
+        </div>
+
+        <!-- Floating Selected Brick HUD -->
+        <div id="selected-info-bar" class="selected-info-bar interactive hidden">
+          <span>선택: <strong id="selected-brick-name">2×4</strong> (<span id="selected-brick-color">레드</span>)</span>
+          <button id="btn-delete-selected" class="btn btn-primary" style="padding: 4px 10px; font-size: 11px;">
+            🗑️ 삭제
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Dock: Color Palette -->
+      <footer class="bottom-dock interactive">
+        <div class="palette-wrapper">
+          <div class="palette-info">
+            <span>색상:</span>
+            <span id="active-color-name">레드</span>
+          </div>
+          <div id="color-palette" class="color-palette-grid">
+            <!-- Populated via JavaScript -->
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- My Projects Manager Modal -->
+    <div id="projects-modal" class="modal-overlay hidden">
+      <div class="modal-content projects-modal-content">
+        <div class="modal-header">
+          <div class="modal-header-title-group">
+            <h3>📁 내 레고 프로젝트 보관함</h3>
+            <span class="modal-badge-count" id="projects-count-badge">0개 저장됨</span>
+          </div>
+          <button id="btn-close-projects" class="modal-close-btn">✕</button>
+        </div>
+
+        <!-- Top Actions inside Projects Modal -->
+        <div class="projects-modal-toolbar">
+          <button id="modal-btn-new-project" class="btn btn-secondary">
+            <span>➕</span> 새 프로젝트 만들기
+          </button>
+          <button id="modal-btn-import" class="btn">
+            <span>📥</span> JSON 파일 가져오기
+          </button>
+          <input type="file" id="file-import-project" accept=".json,.brick" class="hidden">
+        </div>
+
+        <!-- Projects Cards Grid -->
+        <div id="projects-cards-grid" class="projects-cards-grid">
+          <!-- Populated dynamically via JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- New Project Creation Modal -->
+    <div id="new-project-modal" class="modal-overlay hidden">
+      <div class="modal-content" style="max-width: 440px;">
+        <div class="modal-header">
+          <h3>➕ 새로운 레고 프로젝트</h3>
+          <button id="btn-close-new-project" class="modal-close-btn">✕</button>
+        </div>
+        <div class="new-project-form">
+          <label for="input-new-project-name" class="form-label">프로젝트 이름</label>
+          <input type="text" id="input-new-project-name" class="form-input" placeholder="예: 미래형 우주 기지, 크리스마스 트리"
+            maxlength="30">
+
+          <div class="form-group-options">
+            <span class="form-label">시작 템플릿 선택</span>
+            <div class="template-selector-grid">
+              <label class="template-option active">
+                <input type="radio" name="project-template" value="empty" checked>
+                <div class="template-card">
+                  <span class="template-icon">🟩</span>
+                  <strong>빈 베이스판</strong>
+                  <small>자유롭게 처음부터 조립</small>
+                </div>
+              </label>
+              <label class="template-option">
+                <input type="radio" name="project-template" value="duck">
+                <div class="template-card">
+                  <span class="template-icon">🦆</span>
+                  <strong>노란 오리</strong>
+                  <small>클래식 오리 모델</small>
+                </div>
+              </label>
+              <label class="template-option">
+                <input type="radio" name="project-template" value="house">
+                <div class="template-card">
+                  <span class="template-icon">🏡</span>
+                  <strong>미니 하우스</strong>
+                  <small>아늑한 전원주택</small>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="modal-actions" style="margin-top: 18px;">
+            <button id="btn-cancel-new-project" class="btn" style="flex: 1;">취소</button>
+            <button id="btn-confirm-new-project" class="btn btn-primary" style="flex: 1.5;">프로젝트 생성</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Full Menu Drawer/Modal -->
+    <div id="mobile-menu-modal" class="modal-overlay hidden">
+      <div class="modal-content mobile-menu-content">
+        <div class="modal-header">
+          <div class="mobile-menu-header-info">
+            <h3>🧱 브릭 스튜디오 메뉴</h3>
+            <small id="mobile-menu-project-name" style="color: var(--lego-yellow);">나의 첫 번째 레고 작품</small>
+          </div>
+          <button id="btn-close-mobile-menu" class="modal-close-btn">✕</button>
+        </div>
+        <div class="mobile-menu-grid">
+          <button id="mobile-btn-auto-rotate" class="mobile-menu-item btn-highlight">
+            <span class="menu-item-icon">🔄</span>
+            <div class="menu-item-text">
+              <strong>360도 자동 회전 쇼케이스</strong>
+              <small>작품을 360도로 회전하며 감상하기</small>
+            </div>
+          </button>
+          <button id="mobile-btn-share-link" class="mobile-menu-item">
+            <span class="menu-item-icon">🔗</span>
+            <div class="menu-item-text">
+              <strong>고정 공유 링크 복사</strong>
+              <small>어떤 기기에서든 이 작품이 열리는 URL 복사</small>
+            </div>
+          </button>
+          <button id="mobile-btn-auto-rotate" class="mobile-menu-item btn-highlight">
+            <span class="menu-item-icon">🔄</span>
+            <div class="menu-item-text">
+              <strong>360도 자동 회전 쇼케이스</strong>
+              <small>작품을 360도로 회전하며 감상하기</small>
+            </div>
+          </button>
+          <button id="mobile-btn-share-link" class="mobile-menu-item">
+            <span class="menu-item-icon">🔗</span>
+            <div class="menu-item-text">
+              <strong>고정 공유 링크 복사</strong>
+              <small>어떤 기기에서든 이 작품이 열리는 URL 복사</small>
+            </div>
+          </button>
+          <button id="mobile-btn-save-project" class="mobile-menu-item btn-primary"
+            style="background: var(--lego-red);">
+            <span class="menu-item-icon">💾</span>
+            <div class="menu-item-text">
+              <strong>현재 프로젝트 저장</strong>
+              <small>3D 썸네일과 함께 보관함에 저장</small>
+            </div>
+          </button>
+          <button id="mobile-btn-new-project" class="mobile-menu-item btn-secondary">
+            <span class="menu-item-icon">➕</span>
+            <div class="menu-item-text">
+              <strong>새 프로젝트 만들기</strong>
+              <small>새로운 빈 베이스판 열기</small>
+            </div>
+          </button>
+          <button id="mobile-btn-open-projects" class="mobile-menu-item">
+            <span class="menu-item-icon">📁</span>
+            <div class="menu-item-text">
+              <strong>내 프로젝트 보관함</strong>
+              <small>저장된 모든 레고 작품 관리 및 불러오기</small>
+            </div>
+          </button>
+          <button id="mobile-btn-presets" class="mobile-menu-item">
+            <span class="menu-item-icon">📂</span>
+            <div class="menu-item-text">
+              <strong>완성작 프리셋 갤러리</strong>
+              <small>오리, 집, 자동차, 하트, 로봇 조립</small>
+            </div>
+          </button>
+          <button id="mobile-btn-snapshot" class="mobile-menu-item">
+            <span class="menu-item-icon">📸</span>
+            <div class="menu-item-text">
+              <strong>완성작 사진 저장</strong>
+              <small>고화질 3D 이미지 캡처 다운로드</small>
+            </div>
+          </button>
+          <button id="mobile-btn-camera-reset" class="mobile-menu-item">
+            <span class="menu-item-icon">🎯</span>
+            <div class="menu-item-text">
+              <strong>카메라 시점 중앙 정렬</strong>
+              <small>베이스플레이트 중심으로 시점 이동</small>
+            </div>
+          </button>
+          <button id="mobile-btn-clear" class="mobile-menu-item">
+            <span class="menu-item-icon">🧹</span>
+            <div class="menu-item-text">
+              <strong>모든 브릭 비우기</strong>
+              <small>현재 화면 초기화</small>
+            </div>
+          </button>
+          <div class="mobile-menu-row">
+            <button id="mobile-btn-export" class="btn" style="flex: 1;">💾 JSON 내보내기</button>
+            <button id="mobile-btn-sound" class="btn" style="flex: 1;">🔊 효과음 켬</button>
+          </div>
+          <div class="mobile-menu-row">
+            <button id="mobile-btn-help" class="btn" style="flex: 1;">❓ 조작 가이드</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Presets Modal -->
+    <div id="presets-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>📂 완성작 레고 갤러리</h3>
+          <button id="btn-close-presets" class="modal-close-btn">✕</button>
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+          원하는 모델을 선택하여 바로 불러오거나, 조립 설명서를 보며 한 단계씩 직접 조립해볼 수 있습니다!
+        </p>
+        <div id="presets-cards-grid" class="presets-cards-grid">
+          <!-- Populated via JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="modal-overlay hidden">
+      <div class="modal-content" style="max-width: 520px;">
+        <div class="modal-header">
+          <h3>❓ 브릭 스튜디오 조작 가이드</h3>
+          <button id="btn-close-help" class="modal-close-btn">✕</button>
+        </div>
+        <div class="shortcuts-table">
+          <div class="shortcut-row">
+            <span>360도 자유 화면 회전</span>
+            <span class="shortcut-key">우클릭 드래그 / [360°] 모드</span>
+          </div>
+          <div class="shortcut-row">
+            <span>360도 자동 회전 쇼케이스</span>
+            <span class="shortcut-key">상단 [360° 회전] 버튼</span>
+          </div>
+          <div class="shortcut-row">
+            <span>고정 공유 링크 복사</span>
+            <span class="shortcut-key">상단 [🔗 링크 복사]</span>
+          </div>
+          <div class="shortcut-row">
+            <span>고정 공유 링크 복사</span>
+            <span class="shortcut-key">상단 [🔗 링크 복사]</span>
+          </div>
+          <div class="shortcut-row">
+            <span>프로젝트 저장</span>
+            <span class="shortcut-key">Ctrl + S / [저장] 버튼</span>
+          </div>
+          <div class="shortcut-row">
+            <span>모바일 3D 화면 회전</span>
+            <span class="shortcut-key">1손가락 드래그</span>
+          </div>
+          <div class="shortcut-row">
+            <span>모바일 화면 줌(확대/축소)</span>
+            <span class="shortcut-key">2손가락 핀치 줌</span>
+          </div>
+          <div class="shortcut-row">
+            <span>모바일 브릭 조립</span>
+            <span class="shortcut-key">위치 터치 후 [조립하기] 버튼</span>
+          </div>
+          <div class="shortcut-row">
+            <span>PC 브릭 배치 (조립)</span>
+            <span class="shortcut-key">마우스 좌클릭</span>
+          </div>
+          <div class="shortcut-row">
+            <span>브릭 회전 (90°)</span>
+            <span class="shortcut-key">R 키 / 회전 버튼</span>
+          </div>
+          <div class="shortcut-row">
+            <span>실행 취소 / 다시 실행</span>
+            <span class="shortcut-key">상단 ↩️ / ↪️ 버튼</span>
+          </div>
+          <div class="shortcut-row">
+            <span>카메라 시점 중앙 정렬</span>
+            <span class="shortcut-key">스페이스바 (Space)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Popup -->
+    <div id="toast" class="toast hidden">알림 메시지</div>
+  </div>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+
+</html>

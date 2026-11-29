@@ -1,0 +1,55 @@
+// Lego Dimensions & Constants
+export const STUD_SPACING = 1.0;
+export const BRICK_HEIGHT = 1.2;
+export const PLATE_HEIGHT = 0.4;
+export const STUD_RADIUS = 0.28;
+export const STUD_HEIGHT = 0.18;
+export const BASEPLATE_SIZE = 32; // 32x32 studs
+
+// Authentic Lego Color Palette
+export const LEGO_COLORS = [
+  { id: 'red', name: '레드', hex: '#d01012', border: '#a00000' },
+  { id: 'blue', name: '블루', hex: '#0055bf', border: '#003d8a' },
+  { id: 'yellow', name: '옐로우', hex: '#f5cd2f', border: '#cfa212' },
+  { id: 'green', name: '그린', hex: '#00852b', border: '#005c1e' },
+  { id: 'white', name: '화이트', hex: '#f4f4f4', border: '#cccccc' },
+  { id: 'black', name: '블랙', hex: '#1e2329', border: '#0f1215' },
+  { id: 'orange', name: '오렌지', hex: '#fe8a18', border: '#cf6b08' },
+  { id: 'lime', name: '라임', hex: '#58ab41', border: '#3e842b' },
+  { id: 'azure', name: '스카이블루', hex: '#36aebf', border: '#228594' },
+  { id: 'pink', name: '핑크', hex: '#f49ac2', border: '#d46b9a' },
+  { id: 'purple', name: '퍼플', hex: '#81007b', border: '#5b0057' },
+  { id: 'light-gray', name: '라이트 그레이', hex: '#a0a5a9', border: '#7e8387' },
+  { id: 'dark-gray', name: '다크 그레이', hex: '#595d60', border: '#3f4245' },
+  { id: 'brown', name: '브라운', hex: '#583927', border: '#3c2417' },
+  { id: 'gold', name: '골드 옐로우', hex: '#e7ba35', border: '#b89122' },
+  { id: 'trans-green', name: '네온 투명', hex: '#77e025', border: '#58b314', transparent: true, opacity: 0.65 }
+];
+
+// Brick definitions
+export const BRICK_DEFINITIONS = [
+  // Standard Bricks
+  { id: 'brick_1x1', name: '1×1 브릭', category: 'brick', width: 1, length: 1, height: BRICK_HEIGHT, type: 'standard' },
+  { id: 'brick_1x2', name: '1×2 브릭', category: 'brick', width: 1, length: 2, height: BRICK_HEIGHT, type: 'standard' },
+  { id: 'brick_1x3', name: '1×3 브릭', category: 'brick', width: 1, length: 3, height: BRICK_HEIGHT, type: 'standard' },
+  { id: 'brick_1x4', name: '1×4 브릭', category: 'brick', width: 1, length: 4, height: BRICK_HEIGHT, type: 'standard' },
+  { id: 'brick_2x2', name: '2×2 브릭', category: 'brick', width: 2, length: 2, height: BRICK_HEIGHT, type: 'standard' },
+  { id: 'brick_2x3', name: '2×3 브릭', category: 'brick', width: 2, length: 3, height: BRICK_HEIGHT, type: 'standard' },
+  { id: 'brick_2x4', name: '2×4 브릭', category: 'brick', width: 2, length: 4, height: BRICK_HEIGHT, type: 'standard' },
+  { id: 'brick_2x6', name: '2×6 브릭', category: 'brick', width: 2, length: 6, height: BRICK_HEIGHT, type: 'standard' },
+
+  // Plates (1/3 height)
+  { id: 'plate_1x1', name: '1×1 플레이트', category: 'plate', width: 1, length: 1, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_1x2', name: '1×2 플레이트', category: 'plate', width: 1, length: 2, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_2x2', name: '2×2 플레이트', category: 'plate', width: 2, length: 2, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_2x4', name: '2×4 플레이트', category: 'plate', width: 2, length: 4, height: PLATE_HEIGHT, type: 'standard' },
+
+  // Special Bricks
+  { id: 'slope_1x2', name: '1×2 지붕 슬로프', category: 'special', width: 1, length: 2, height: BRICK_HEIGHT, type: 'slope' },
+  { id: 'slope_2x2', name: '2×2 지붕 슬로프', category: 'special', width: 2, length: 2, height: BRICK_HEIGHT, type: 'slope' },
+  { id: 'round_1x1', name: '1×1 원형 브릭', category: 'special', width: 1, length: 1, height: BRICK_HEIGHT, type: 'cylinder' },
+  { id: 'wheel_base_2x2', name: '2×2 바퀴 베이스', category: 'special', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel' }
+];
+
+export const BRICK_MAP = new Map(BRICK_DEFINITIONS.map(b => [b.id, b]));
+export const COLOR_MAP = new Map(LEGO_COLORS.map(c => [c.id, c]));
