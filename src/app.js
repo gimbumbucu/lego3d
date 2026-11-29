@@ -80,12 +80,13 @@ export class BrickStudioApp {
 
   initThree() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#161922');
-    // Atmospheric distance fog: blends the massive baseplate seamlessly into the horizon so the end is endless!
-    this.scene.fog = new THREE.Fog('#161922', 85, 260);
+    const skyColor = new THREE.Color('#141722');
+    this.scene.background = skyColor;
+    // Horizon atmospheric fog: blends the 8000-unit baseplate seamlessly into the horizon so edges are completely invisible!
+    this.scene.fog = new THREE.Fog(skyColor, 250, 1600);
 
     const aspect = this.container.clientWidth / this.container.clientHeight;
-    this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+    this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 4000);
     this.camera.position.set(28, 24, 34);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -104,7 +105,7 @@ export class BrickStudioApp {
     this.controls.minPolarAngle = 0.01;
     this.controls.maxPolarAngle = Math.PI - 0.01;
     this.controls.minDistance = 3;
-    this.controls.maxDistance = 260;
+    this.controls.maxDistance = 500;
     this.controls.target.set(0, 2, 0);
 
     // 360 Auto-Rotate configuration
@@ -152,24 +153,9 @@ export class BrickStudioApp {
     bottomLight.position.set(0, -35, 0);
     this.scene.add(bottomLight);
 
-    // Baseplate
+    // Baseplate: infinite horizon baseplate with seamless repeating studs
     this.baseplateGroup = createBaseplate(BASEPLATE_SIZE);
     this.scene.add(this.baseplateGroup);
-
-    // Lowered studio floor so looking from below in 360° is completely unobstructed
-    const floorGeo = new THREE.PlaneGeometry(600, 600);
-    floorGeo.rotateX(-Math.PI / 2);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x141722,
-      roughness: 0.95,
-      metalness: 0.05,
-      transparent: true,
-      opacity: 0.5
-    });
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.position.y = -6.0;
-    floorMesh.receiveShadow = true;
-    this.scene.add(floorMesh);
   }
 
   initGhost() {

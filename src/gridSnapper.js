@@ -110,8 +110,8 @@ export class VoxelGrid {
     for (const v of voxels) {
       // Must not be below ground
       if (v.layer < 0) return false;
-      // Must be within baseplate bounds roughly (-16 to +16)
-      const maxHalf = BASEPLATE_SIZE / 2;
+      // Infinite building boundary (-2000 to +2000 studs)
+      const maxHalf = 2000;
       if (v.x < -maxHalf || v.x >= maxHalf || v.z < -maxHalf || v.z >= maxHalf) {
         return false;
       }
