@@ -59,12 +59,14 @@ export const BRICK_DEFINITIONS = [
   { id: 'round_1x1', name: '1×1 원형 브릭', category: 'special', width: 1, length: 1, height: BRICK_HEIGHT, type: 'cylinder' },
   { id: 'wheel_base_2x2', name: '2×2 바퀴 베이스', category: 'special', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel' },
 
-  // Doors & Windows (문 / 창문)
+  // Doors & Windows (문 / 창문 & 유리)
+  { id: 'window_1x4x3', name: '1×4 격자 창문 (유리창)', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT * 3, type: 'window' },
+  { id: 'window_1x2x2', name: '1×2 슬림 창문 (유리창)', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT * 2, type: 'window' },
+  { id: 'glass_pane_1x2', name: '1×2 투명 유리 패널', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT * 2, type: 'glass' },
+  { id: 'glass_pane_1x4', name: '1×4 투명 대형 통유리', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT * 3, type: 'glass' },
+  { id: 'windshield_2x4', name: '2×4 자동차 투명 앞유리', category: 'doors_windows', width: 2, length: 4, height: BRICK_HEIGHT * 2, type: 'windshield' },
   { id: 'door_1x4x5', name: '1×4 클래식 문', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT * 4, type: 'door' },
   { id: 'door_1x2x3', name: '1×2 실내/소형 문', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT * 3, type: 'door' },
-  { id: 'window_1x4x3', name: '1×4 격자 창문', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT * 3, type: 'window' },
-  { id: 'window_1x2x2', name: '1×2 슬림 창문', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT * 2, type: 'window' },
-  { id: 'windshield_2x4', name: '2×4 자동차 앞유리', category: 'doors_windows', width: 2, length: 4, height: BRICK_HEIGHT * 2, type: 'windshield' },
 
   // Vehicle & Wheels (자동차 / 바퀴 부품)
   { id: 'wheel_pair_2x4', name: '2×4 자동차 바퀴 세트', category: 'vehicle', width: 2, length: 4, height: BRICK_HEIGHT, type: 'wheel_pair' },

@@ -22,7 +22,7 @@ import {
   VoxelGrid,
   LAYER_HEIGHT
 } from './gridSnapper.js';
-import { BrickInstance, createLegoMaterial } from './brickInstance.js';
+import { BrickInstance, createLegoMaterial, createLegoGlassMaterial } from './brickInstance.js';
 import { soundEngine } from './soundEngine.js';
 import { PRESET_MODELS } from './presets.js';
 import { renderBrickSvg } from './brickSvgRenderer.js';
@@ -165,7 +165,11 @@ export class BrickStudioApp {
   updateGhostMesh() {
     if (this.ghostMesh) {
       this.scene.remove(this.ghostMesh);
-      if (this.ghostMesh.material) this.ghostMesh.material.dispose();
+      if (Array.isArray(this.ghostMesh.material)) {
+        this.ghostMesh.material.forEach(m => m.dispose());
+      } else if (this.ghostMesh.material) {
+        this.ghostMesh.material.dispose();
+      }
       this.ghostMesh = null;
     }
 
@@ -183,7 +187,16 @@ export class BrickStudioApp {
       depthWrite: false
     });
 
-    this.ghostMesh = new THREE.Mesh(geo, ghostMat);
+    if (geo.groups && geo.groups.length > 1) {
+      // Multi-material ghost: Frame (Material 0) + Transparent Glass (Material 1)
+      const glassMat = createLegoGlassMaterial();
+      this.ghostMesh = new THREE.Mesh(geo, [ghostMat, glassMat]);
+    } else if (def.type === 'glass') {
+      this.ghostMesh = new THREE.Mesh(geo, createLegoGlassMaterial());
+    } else {
+      this.ghostMesh = new THREE.Mesh(geo, ghostMat);
+    }
+
     this.ghostMesh.visible = false;
     this.ghostMesh.rotation.y = THREE.MathUtils.degToRad(this.currentRotation);
     this.scene.add(this.ghostMesh);
@@ -193,13 +206,21 @@ export class BrickStudioApp {
     this.ghostValid = isValid;
     if (!this.ghostMesh) return;
     const colorDef = COLOR_MAP.get(this.currentColorId) || COLOR_MAP.get('red');
-    if (isValid) {
-      this.ghostMesh.material.color.set(colorDef.hex);
-      this.ghostMesh.material.opacity = 0.72;
-    } else {
-      this.ghostMesh.material.color.set(0xef4444);
-      this.ghostMesh.material.opacity = 0.45;
-    }
+    const mats = Array.isArray(this.ghostMesh.material) ? this.ghostMesh.material : [this.ghostMesh.material];
+    mats.forEach((mat, idx) => {
+      if (idx === 1) {
+        mat.color.set(isValid ? 0xa8e5ff : 0xef4444);
+        mat.opacity = isValid ? 0.35 : 0.45;
+      } else {
+        if (isValid) {
+          mat.color.set(colorDef.hex);
+          mat.opacity = 0.72;
+        } else {
+          mat.color.set(0xef4444);
+          mat.opacity = 0.45;
+        }
+      }
+    });
   }
 
   setupEvents() {
@@ -1555,7 +1576,11 @@ export class BrickStudioApp {
 
     if (this.ghostMesh && this.ghostMesh.visible) {
       const pulse = 0.65 + Math.sin(Date.now() * 0.006) * 0.12;
-      this.ghostMesh.material.opacity = this.ghostValid ? pulse : 0.45;
+      if (Array.isArray(this.ghostMesh.material)) {
+        this.ghostMesh.material[0].opacity = this.ghostValid ? pulse : 0.45;
+      } else {
+        this.ghostMesh.material.opacity = this.ghostValid ? pulse : 0.45;
+      }
     }
 
     this.renderer.render(this.scene, this.camera);

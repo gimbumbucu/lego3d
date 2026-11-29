@@ -192,7 +192,7 @@ export function renderBrickSvg(brickDef, baseColor = '#d01012') {
         <!-- Door Knob -->
         <circle cx="${dPt.x + unit * 0.6}" cy="${dPt.y}" r="${unit * 0.2}" fill="#ffd700" stroke="#b8860b" stroke-width="0.6"/>
       `;
-    } else if (type === 'window' || type === 'windshield') {
+    } else if (type === 'window' || type === 'windshield' || type === 'glass') {
       // Window glass pane + mullions
       const wPt = iso(0, brickHeightPx * 0.5, halfL);
       svgElements += `

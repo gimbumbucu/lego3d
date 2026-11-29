@@ -14,6 +14,20 @@ import {
 let nextBrickId = 1;
 
 /**
+ * Creates crystal-clear transparent glass material for windows and windshields
+ */
+export function createLegoGlassMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(0xa8e5ff), // Authentic Lego trans-light-blue / clear glass tint
+    roughness: 0.04,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.35,
+    depthWrite: false
+  });
+}
+
+/**
  * Creates plastic material for a given Lego color
  */
 export function createLegoMaterial(colorDef, options = {}) {
@@ -50,7 +64,19 @@ export class BrickInstance {
 
   createMesh() {
     const geo = getBrickGeometry(this.defId);
-    const mat = createLegoMaterial(this.colorDef);
+    let mat;
+
+    if (geo.groups && geo.groups.length > 1) {
+      // Multi-material: Group 0 is Frame, Group 1 is Transparent Glass!
+      const frameMat = createLegoMaterial(this.colorDef);
+      const glassMat = createLegoGlassMaterial();
+      mat = [frameMat, glassMat];
+    } else if (this.def.type === 'glass') {
+      mat = createLegoGlassMaterial();
+    } else {
+      mat = createLegoMaterial(this.colorDef);
+    }
+
     const mesh = new THREE.Mesh(geo, mat);
 
     mesh.castShadow = true;
@@ -80,25 +106,37 @@ export class BrickInstance {
     this.colorId = newColorId;
     this.colorDef = COLOR_MAP.get(newColorId) || COLOR_MAP.get('red');
     if (this.mesh) {
-      if (this.mesh.material) this.mesh.material.dispose();
-      this.mesh.material = createLegoMaterial(this.colorDef);
+      if (Array.isArray(this.mesh.material)) {
+        if (this.mesh.material[0]) this.mesh.material[0].dispose();
+        this.mesh.material[0] = createLegoMaterial(this.colorDef);
+      } else {
+        if (this.mesh.material) this.mesh.material.dispose();
+        this.mesh.material = (this.def.type === 'glass') ? createLegoGlassMaterial() : createLegoMaterial(this.colorDef);
+      }
     }
   }
 
   setHighlight(isHighlighted, highlightColor = 0x38bdf8) {
     if (!this.mesh || !this.mesh.material) return;
-    if (isHighlighted) {
-      this.mesh.material.emissive = new THREE.Color(highlightColor);
-      this.mesh.material.emissiveIntensity = 0.45;
-    } else {
-      this.mesh.material.emissive = new THREE.Color(0x000000);
-      this.mesh.material.emissiveIntensity = 0.0;
-    }
+    const mats = Array.isArray(this.mesh.material) ? this.mesh.material : [this.mesh.material];
+    mats.forEach((mat, idx) => {
+      if (isHighlighted) {
+        mat.emissive = new THREE.Color(highlightColor);
+        mat.emissiveIntensity = idx === 1 ? 0.25 : 0.45;
+      } else {
+        mat.emissive = new THREE.Color(0x000000);
+        mat.emissiveIntensity = 0.0;
+      }
+    });
   }
 
   dispose() {
     if (this.mesh) {
-      if (this.mesh.material) this.mesh.material.dispose();
+      if (Array.isArray(this.mesh.material)) {
+        this.mesh.material.forEach(m => m.dispose());
+      } else if (this.mesh.material) {
+        this.mesh.material.dispose();
+      }
       this.mesh.userData = null;
       this.mesh = null;
     }

@@ -174,11 +174,12 @@ function createDoorGeometry(def) {
 }
 
 /**
- * Generates geometry for window with glass frame and cross pane
+ * Generates geometry for window with frame and transparent glass pane
+ * Multi-material: Group 0 = Frame, Group 1 = Glass
  */
 function createWindowGeometry(def) {
   const { width, length, height } = def;
-  const geometries = [];
+  const frameGeos = [];
   const bodyW = width * STUD_SPACING - 0.04;
   const bodyL = length * STUD_SPACING - 0.04;
   const frameThick = 0.2;
@@ -186,42 +187,70 @@ function createWindowGeometry(def) {
   // Outer frame: left, right, top, bottom
   const colL = new THREE.BoxGeometry(bodyW, height, frameThick);
   colL.translate(0, height / 2, -(bodyL / 2 - frameThick / 2));
-  geometries.push(colL);
+  frameGeos.push(colL);
 
   const colR = new THREE.BoxGeometry(bodyW, height, frameThick);
   colR.translate(0, height / 2, bodyL / 2 - frameThick / 2);
-  geometries.push(colR);
+  frameGeos.push(colR);
 
   const topH = new THREE.BoxGeometry(bodyW, 0.35, bodyL);
   topH.translate(0, height - 0.175, 0);
-  geometries.push(topH);
+  frameGeos.push(topH);
 
   const botH = new THREE.BoxGeometry(bodyW, 0.35, bodyL);
   botH.translate(0, 0.175, 0);
-  geometries.push(botH);
+  frameGeos.push(botH);
 
-  // Window mullions (cross bars)
+  // Window mullions (cross bars on the frame)
   const midH = new THREE.BoxGeometry(bodyW * 0.6, 0.12, bodyL - frameThick * 2);
   midH.translate(0, height / 2, 0);
-  geometries.push(midH);
+  frameGeos.push(midH);
 
   const midV = new THREE.BoxGeometry(bodyW * 0.6, height - 0.7, 0.12);
   midV.translate(0, height / 2, 0);
-  geometries.push(midV);
+  frameGeos.push(midV);
 
-  // Recessed window pane
-  const pane = new THREE.BoxGeometry(0.08, height - 0.7, bodyL - frameThick * 2);
-  pane.translate(0, height / 2, 0);
-  geometries.push(pane);
-
-  // Top studs
+  // Top studs on the frame
   for (let ix = 0; ix < width; ix++) {
     for (let iz = 0; iz < length; iz++) {
       const sx = (ix - (width - 1) / 2) * STUD_SPACING;
       const sz = (iz - (length - 1) / 2) * STUD_SPACING;
       const studGeo = createStudGeometry(sx, height, sz);
-      geometries.push(studGeo);
+      frameGeos.push(studGeo);
     }
+  }
+
+  const frameMerged = BufferGeometryUtils.mergeGeometries(frameGeos, false);
+
+  // Group 1: Crystal-Clear Transparent Glass Pane
+  const paneGeo = new THREE.BoxGeometry(0.06, height - 0.7, bodyL - frameThick * 2);
+  paneGeo.translate(0, height / 2, 0);
+
+  // Multi-material merge (true preserves groups so Group 0 = Frame, Group 1 = Glass)
+  const merged = BufferGeometryUtils.mergeGeometries([frameMerged, paneGeo], true);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for pure glass pane
+ */
+function createGlassPaneGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // Solid transparent glass slab
+  const glassBody = new THREE.BoxGeometry(bodyW * 0.3, height, bodyL);
+  glassBody.translate(0, height / 2, 0);
+  geometries.push(glassBody);
+
+  // Top studs
+  for (let iz = 0; iz < length; iz++) {
+    const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+    const studGeo = createStudGeometry(0, height, sz);
+    geometries.push(studGeo);
   }
 
   const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
@@ -231,41 +260,49 @@ function createWindowGeometry(def) {
 
 /**
  * Generates geometry for 2x4 aerodynamic windshield
+ * Multi-material: Group 0 = Frame, Group 1 = Glass Canopy
  */
 function createWindshieldGeometry(def) {
   const { width, length, height } = def;
-  const geometries = [];
+  const frameGeos = [];
   const bodyW = width * STUD_SPACING - 0.04;
   const bodyL = length * STUD_SPACING - 0.04;
 
-  // Base 2x4 plate
+  // Base 2x4 plate frame
   const baseGeo = new THREE.BoxGeometry(bodyW, 0.3, bodyL);
   baseGeo.translate(0, 0.15, 0);
-  geometries.push(baseGeo);
+  frameGeos.push(baseGeo);
 
-  // Slanted canopy wedge
-  const shape = new THREE.Shape();
-  const halfW = bodyW / 2;
-  shape.moveTo(-halfW, 0.3);
-  shape.lineTo(halfW, 0.3);
-  shape.lineTo(0.3, height);
-  shape.lineTo(-0.3, height);
-  shape.closePath();
-
-  const extrudeSettings = { steps: 1, depth: bodyL - 0.2, bevelEnabled: false };
-  const canopy = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-  canopy.rotateY(Math.PI / 2);
-  canopy.translate(0, 0, -(bodyL - 0.2) / 2);
-  geometries.push(canopy);
+  // Top header ridge
+  const headerGeo = new THREE.BoxGeometry(0.4, 0.22, bodyL);
+  headerGeo.translate(0, height - 0.11, 0);
+  frameGeos.push(headerGeo);
 
   // Top header studs (1x4 studs across the top ridge)
   for (let iz = 0; iz < length; iz++) {
     const sz = (iz - (length - 1) / 2) * STUD_SPACING;
     const studGeo = createStudGeometry(0, height, sz);
-    geometries.push(studGeo);
+    frameGeos.push(studGeo);
   }
 
-  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  const frameMerged = BufferGeometryUtils.mergeGeometries(frameGeos, false);
+
+  // Group 1: Slanted transparent glass canopy
+  const shape = new THREE.Shape();
+  const halfW = bodyW / 2;
+  shape.moveTo(-halfW + 0.08, 0.3);
+  shape.lineTo(halfW - 0.08, 0.3);
+  shape.lineTo(0.2, height - 0.04);
+  shape.lineTo(-0.2, height - 0.04);
+  shape.closePath();
+
+  const extrudeSettings = { steps: 1, depth: bodyL - 0.1, bevelEnabled: false };
+  const canopyGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+  canopyGeo.rotateY(Math.PI / 2);
+  canopyGeo.translate(0, 0, -(bodyL - 0.1) / 2);
+
+  // Multi-material merge
+  const merged = BufferGeometryUtils.mergeGeometries([frameMerged, canopyGeo], true);
   merged.computeVertexNormals();
   return merged;
 }
@@ -791,6 +828,9 @@ export function getBrickGeometry(brickDefId) {
       break;
     case 'windshield':
       geo = createWindshieldGeometry(def);
+      break;
+    case 'glass':
+      geo = createGlassPaneGeometry(def);
       break;
     case 'wheel_pair':
       geo = createWheelPairGeometry(def);
