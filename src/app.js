@@ -84,7 +84,7 @@ export class BrickStudioApp {
 
     const aspect = this.container.clientWidth / this.container.clientHeight;
     this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
-    this.camera.position.set(20, 18, 24);
+    this.camera.position.set(28, 24, 34);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
@@ -133,7 +133,7 @@ export class BrickStudioApp {
     dirLight1.shadow.mapSize.height = 2048;
     dirLight1.shadow.camera.near = 0.5;
     dirLight1.shadow.camera.far = 100;
-    const shadowD = 25;
+    const shadowD = 36;
     dirLight1.shadow.camera.left = -shadowD;
     dirLight1.shadow.camera.right = shadowD;
     dirLight1.shadow.camera.top = shadowD;
@@ -763,7 +763,7 @@ export class BrickStudioApp {
 
   resetCamera() {
     this.controls.target.set(0, 2, 0);
-    this.camera.position.set(20, 18, 24);
+    this.camera.position.set(28, 24, 34);
     this.controls.autoRotate = false;
     document.querySelectorAll('.active-rotate').forEach(el => el.classList.remove('active-rotate'));
     this.controls.update();

@@ -36,7 +36,7 @@ export function renderBrickSvg(brickDef, baseColor = '#d01012') {
 
   // Scale factor based on max dimension
   const maxDim = Math.max(width, length);
-  const unit = maxDim > 4 ? 8.5 : (maxDim > 2 ? 11 : 14);
+  const unit = maxDim > 8 ? 5.2 : (maxDim > 5 ? 7.2 : (maxDim > 3 ? 9.5 : (maxDim > 2 ? 11 : 14)));
   const brickHeightPx = height < 0.6 ? (unit * 0.45) : (unit * 1.2);
 
   const cx = vbW / 2;

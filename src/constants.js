@@ -4,7 +4,7 @@ export const BRICK_HEIGHT = 1.2;
 export const PLATE_HEIGHT = 0.4;
 export const STUD_RADIUS = 0.28;
 export const STUD_HEIGHT = 0.18;
-export const BASEPLATE_SIZE = 32; // 32x32 studs
+export const BASEPLATE_SIZE = 48; // 48x48 studs (Classic XL Baseplate, 2.25x larger building area!)
 
 // Authentic Lego Color Palette
 export const LEGO_COLORS = [
@@ -38,11 +38,20 @@ export const BRICK_DEFINITIONS = [
   { id: 'brick_2x4', name: '2×4 브릭', category: 'brick', width: 2, length: 4, height: BRICK_HEIGHT, type: 'standard' },
   { id: 'brick_2x6', name: '2×6 브릭', category: 'brick', width: 2, length: 6, height: BRICK_HEIGHT, type: 'standard' },
 
-  // Plates (1/3 height)
+  // Flat Plates - Extended Selection with Long & Wide Plates!
   { id: 'plate_1x1', name: '1×1 플레이트', category: 'plate', width: 1, length: 1, height: PLATE_HEIGHT, type: 'standard' },
   { id: 'plate_1x2', name: '1×2 플레이트', category: 'plate', width: 1, length: 2, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_1x4', name: '1×4 롱 플레이트', category: 'plate', width: 1, length: 4, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_1x6', name: '1×6 롱 플레이트', category: 'plate', width: 1, length: 6, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_1x8', name: '1×8 초장축 플레이트', category: 'plate', width: 1, length: 8, height: PLATE_HEIGHT, type: 'standard' },
   { id: 'plate_2x2', name: '2×2 플레이트', category: 'plate', width: 2, length: 2, height: PLATE_HEIGHT, type: 'standard' },
   { id: 'plate_2x4', name: '2×4 플레이트', category: 'plate', width: 2, length: 4, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_2x6', name: '2×6 롱 플레이트', category: 'plate', width: 2, length: 6, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_2x8', name: '2×8 롱 플레이트', category: 'plate', width: 2, length: 8, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_2x10', name: '2×10 대형 롱 플레이트', category: 'plate', width: 2, length: 10, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_4x4', name: '4×4 와이드 플레이트', category: 'plate', width: 4, length: 4, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_4x8', name: '4×8 대형 와이드 플레이트', category: 'plate', width: 4, length: 8, height: PLATE_HEIGHT, type: 'standard' },
+  { id: 'plate_6x8', name: '6×8 대형 바닥판 플레이트', category: 'plate', width: 6, length: 8, height: PLATE_HEIGHT, type: 'standard' },
 
   // Special Bricks
   { id: 'slope_1x2', name: '1×2 지붕 슬로프', category: 'special', width: 1, length: 2, height: BRICK_HEIGHT, type: 'slope' },
