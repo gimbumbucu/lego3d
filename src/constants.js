@@ -72,7 +72,15 @@ export const BRICK_DEFINITIONS = [
   { id: 'car_door_left_1x3', name: '1×3 자동차 좌측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_left' },
   { id: 'car_door_right_1x3', name: '1×3 자동차 우측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_right' },
   { id: 'steering_wheel_1x2', name: '1×2 스티어링 운전대', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'steering' },
-  { id: 'headlight_1x1', name: '1×1 자동차 전조등 브릭', category: 'vehicle', width: 1, length: 1, height: BRICK_HEIGHT, type: 'headlight' }
+  { id: 'headlight_1x1', name: '1×1 자동차 전조등 브릭', category: 'vehicle', width: 1, length: 1, height: BRICK_HEIGHT, type: 'headlight' },
+
+  // Minifigures & Characters (미니피규어 부품)
+  { id: 'minifig_complete', name: '미니피규어 (완성형)', category: 'minifig', width: 1, length: 2, height: BRICK_HEIGHT * 3, type: 'minifig_complete' },
+  { id: 'minifig_head', name: '미니피규어 머리 (얼굴)', category: 'minifig', width: 1, length: 1, height: BRICK_HEIGHT, type: 'minifig_head' },
+  { id: 'minifig_torso', name: '미니피규어 몸통 (팔/손)', category: 'minifig', width: 1, length: 2, height: BRICK_HEIGHT, type: 'minifig_torso' },
+  { id: 'minifig_legs', name: '미니피규어 다리 (골반/발)', category: 'minifig', width: 1, length: 2, height: BRICK_HEIGHT, type: 'minifig_legs' },
+  { id: 'minifig_cap', name: '미니피규어 캡 모자', category: 'minifig', width: 1, length: 1, height: PLATE_HEIGHT, type: 'minifig_cap' },
+  { id: 'minifig_hair', name: '미니피규어 클래식 헤어', category: 'minifig', width: 1, length: 1, height: PLATE_HEIGHT * 2, type: 'minifig_hair' }
 ];
 
 export const BRICK_MAP = new Map(BRICK_DEFINITIONS.map(b => [b.id, b]));

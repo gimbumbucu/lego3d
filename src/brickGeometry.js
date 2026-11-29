@@ -518,6 +518,248 @@ function createWheelBaseGeometry(def) {
 }
 
 /**
+ * Generates geometry for minifigure head with classic face & hollow stud
+ */
+function createMinifigHeadGeometry(def) {
+  const geometries = [];
+  const headR = 0.44;
+  const headH = 0.82;
+
+  // Main head cylinder
+  const headGeo = new THREE.CylinderGeometry(headR, headR, headH, 20);
+  headGeo.translate(0, headH / 2 + 0.1, 0);
+  geometries.push(headGeo);
+
+  // Rounded top chin/cap bevel
+  const topRim = new THREE.CylinderGeometry(headR * 0.9, headR, 0.1, 20);
+  topRim.translate(0, headH + 0.15, 0);
+  geometries.push(topRim);
+
+  // Neck ring
+  const neck = new THREE.CylinderGeometry(0.24, 0.24, 0.15, 16);
+  neck.translate(0, 0.075, 0);
+  geometries.push(neck);
+
+  // Top stud with center hole (iconic Lego minifigure head!)
+  const stud = new THREE.CylinderGeometry(STUD_RADIUS, STUD_RADIUS, STUD_HEIGHT, 16);
+  stud.translate(0, def.height, 0);
+  geometries.push(stud);
+
+  // Eyes (2 small protruding pupils on +X front face)
+  const eyeR = 0.045;
+  const eyeL = new THREE.SphereGeometry(eyeR, 8, 8);
+  eyeL.translate(headR * 0.94, headH * 0.55, -0.16);
+  geometries.push(eyeL);
+
+  const eyeR_geo = new THREE.SphereGeometry(eyeR, 8, 8);
+  eyeR_geo.translate(headR * 0.94, headH * 0.55, 0.16);
+  geometries.push(eyeR_geo);
+
+  // Smile arc
+  const smile = new THREE.TorusGeometry(0.14, 0.025, 6, 12, Math.PI * 0.8);
+  smile.rotateY(Math.PI / 2);
+  smile.rotateZ(Math.PI * 1.1);
+  smile.translate(headR * 0.94, headH * 0.38, 0);
+  geometries.push(smile);
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for minifigure torso with angled arms and claw hands
+ */
+function createMinifigTorsoGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // Trapezoidal torso (wider at waist, narrower at shoulders)
+  const shape = new THREE.Shape();
+  const botHalfL = bodyL / 2;
+  const topHalfL = (bodyL * 0.74) / 2;
+  shape.moveTo(-botHalfL, 0);
+  shape.lineTo(botHalfL, 0);
+  shape.lineTo(topHalfL, height);
+  shape.lineTo(-topHalfL, height);
+  shape.closePath();
+
+  const extrudeSettings = { steps: 1, depth: bodyW, bevelEnabled: false };
+  const torsoGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+  torsoGeo.rotateY(Math.PI / 2);
+  torsoGeo.translate(0, 0, 0);
+  geometries.push(torsoGeo);
+
+  // Neck post on top
+  const neckPost = new THREE.CylinderGeometry(0.22, 0.22, 0.25, 16);
+  neckPost.translate(0, height + 0.125, 0);
+  geometries.push(neckPost);
+
+  // Left & Right Arms
+  [-1, 1].forEach(side => {
+    // Upper arm angled down/forward
+    const arm = new THREE.CylinderGeometry(0.14, 0.12, 0.7, 12);
+    arm.rotateZ(side * 0.35);
+    arm.rotateX(0.25);
+    arm.translate(0, height * 0.55, side * (topHalfL + 0.12));
+    geometries.push(arm);
+
+    // Hand (Iconic Lego C-clamp claw)
+    const hand = new THREE.TorusGeometry(0.12, 0.035, 6, 14, Math.PI * 1.4);
+    hand.rotateY(Math.PI / 2);
+    hand.rotateX(-0.3);
+    hand.translate(0, height * 0.2, side * (topHalfL + 0.22));
+    geometries.push(hand);
+  });
+
+  // Top studs (2 studs on shoulders for connecting pieces)
+  for (let iz = 0; iz < length; iz++) {
+    const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+    const studGeo = createStudGeometry(0, height, sz);
+    geometries.push(studGeo);
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for minifigure legs & hips
+ */
+function createMinifigLegsGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // Hips block at top
+  const hipHeight = 0.35;
+  const hipGeo = new THREE.BoxGeometry(bodyW, hipHeight, bodyL);
+  hipGeo.translate(0, height - hipHeight / 2, 0);
+  geometries.push(hipGeo);
+
+  // 2 Legs (left and right)
+  const legHeight = height - hipHeight;
+  const legLength = bodyL * 0.44;
+  const legW = bodyW;
+  const zOffsets = [-bodyL * 0.26, bodyL * 0.26];
+
+  zOffsets.forEach(z => {
+    // Leg column
+    const leg = new THREE.BoxGeometry(legW, legHeight, legLength);
+    leg.translate(0, legHeight / 2, z);
+    geometries.push(leg);
+
+    // Front foot extension (toe)
+    const toe = new THREE.BoxGeometry(0.18, 0.22, legLength);
+    toe.translate(legW / 2 + 0.08, 0.11, z);
+    geometries.push(toe);
+  });
+
+  // Top hip studs (2 studs connecting to torso)
+  for (let iz = 0; iz < length; iz++) {
+    const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+    const studGeo = createStudGeometry(0, height, sz);
+    geometries.push(studGeo);
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for minifigure cap
+ */
+function createMinifigCapGeometry(def) {
+  const geometries = [];
+  const capR = 0.48;
+
+  // Dome cap
+  const dome = new THREE.SphereGeometry(capR, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  dome.translate(0, 0.1, 0);
+  geometries.push(dome);
+
+  // Visor brim extending forward (+X)
+  const visor = new THREE.CylinderGeometry(capR * 1.3, capR * 1.3, 0.08, 16, 1, false, -Math.PI * 0.35, Math.PI * 0.7);
+  visor.translate(capR * 0.35, 0.12, 0);
+  geometries.push(visor);
+
+  // Top button knob
+  const button = new THREE.CylinderGeometry(0.08, 0.08, 0.06, 10);
+  button.translate(0, capR + 0.1, 0);
+  geometries.push(button);
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for minifigure hairpiece
+ */
+function createMinifigHairGeometry(def) {
+  const geometries = [];
+  const headR = 0.48;
+
+  // Stylized hair helmet/cap
+  const crown = new THREE.SphereGeometry(headR, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  crown.translate(0, 0.15, 0);
+  geometries.push(crown);
+
+  // Sideburns
+  const sideL = new THREE.BoxGeometry(0.12, 0.45, 0.12);
+  sideL.translate(-0.15, 0.15, headR * 0.75);
+  geometries.push(sideL);
+
+  const sideR = new THREE.BoxGeometry(0.12, 0.45, 0.12);
+  sideR.translate(-0.15, 0.15, -headR * 0.75);
+  geometries.push(sideR);
+
+  // Swept fringe on forehead (+X)
+  const fringe = new THREE.CylinderGeometry(0.12, 0.18, 0.65, 12);
+  fringe.rotateZ(Math.PI / 2);
+  fringe.translate(headR * 0.55, 0.35, 0);
+  geometries.push(fringe);
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for complete minifigure (Legs + Torso + Head + Cap)
+ */
+function createMinifigCompleteGeometry(def) {
+  const geometries = [];
+  // 1. Legs at y = 0..1.2
+  const legs = createMinifigLegsGeometry({ width: 1, length: 2, height: 1.2 });
+  geometries.push(legs);
+
+  // 2. Torso at y = 1.2..2.4
+  const torso = createMinifigTorsoGeometry({ width: 1, length: 2, height: 1.2 });
+  torso.translate(0, 1.2, 0);
+  geometries.push(torso);
+
+  // 3. Head at y = 2.4..3.6
+  const head = createMinifigHeadGeometry({ width: 1, length: 1, height: 1.2 });
+  head.translate(0, 2.4, 0);
+  geometries.push(head);
+
+  // 4. Cap on head at y = 3.4
+  const cap = createMinifigCapGeometry({ width: 1, length: 1, height: 0.4 });
+  cap.translate(0, 3.4, 0);
+  geometries.push(cap);
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
  * Get or create cached geometry for a brick definition
  */
 export function getBrickGeometry(brickDefId) {
@@ -567,6 +809,24 @@ export function getBrickGeometry(brickDefId) {
       break;
     case 'headlight':
       geo = createHeadlightGeometry(def);
+      break;
+    case 'minifig_complete':
+      geo = createMinifigCompleteGeometry(def);
+      break;
+    case 'minifig_head':
+      geo = createMinifigHeadGeometry(def);
+      break;
+    case 'minifig_torso':
+      geo = createMinifigTorsoGeometry(def);
+      break;
+    case 'minifig_legs':
+      geo = createMinifigLegsGeometry(def);
+      break;
+    case 'minifig_cap':
+      geo = createMinifigCapGeometry(def);
+      break;
+    case 'minifig_hair':
+      geo = createMinifigHairGeometry(def);
       break;
     case 'standard':
     default:

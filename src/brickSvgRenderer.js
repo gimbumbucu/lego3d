@@ -228,6 +228,77 @@ export function renderBrickSvg(brickDef, baseColor = '#d01012') {
       svgElements += `
         <circle cx="${hPt.x}" cy="${hPt.y}" r="${unit * 0.35}" fill="#ffeb3b" stroke="#f57f17" stroke-width="0.8"/>
       `;
+    } else if (type === 'minifig_head') {
+      // Minifigure yellow head with smiley face
+      const hPt = iso(0, brickHeightPx * 0.45, 0);
+      svgElements += `
+        <rect x="${hPt.x - unit}" y="${hPt.y - unit * 1.1}" width="${unit * 2}" height="${unit * 2.2}" rx="3" fill="#f5cd2f" stroke="#cfa212" stroke-width="0.8"/>
+        <!-- Eyes -->
+        <circle cx="${hPt.x - unit * 0.4}" cy="${hPt.y - unit * 0.2}" r="${unit * 0.18}" fill="#111"/>
+        <circle cx="${hPt.x + unit * 0.4}" cy="${hPt.y - unit * 0.2}" r="${unit * 0.18}" fill="#111"/>
+        <!-- Smile -->
+        <path d="M ${hPt.x - unit * 0.45} ${hPt.y + unit * 0.3} Q ${hPt.x} ${hPt.y + unit * 0.75} ${hPt.x + unit * 0.45} ${hPt.y + unit * 0.3}" 
+              stroke="#111" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (type === 'minifig_torso') {
+      // Minifigure torso with arms and claw hands
+      const tPt = iso(0, brickHeightPx * 0.4, 0);
+      svgElements += `
+        <!-- Torso Trapezoid -->
+        <polygon points="${tPt.x - unit * 0.7},${tPt.y - unit * 1.2} ${tPt.x + unit * 0.7},${tPt.y - unit * 1.2} ${tPt.x + unit * 1.1},${tPt.y + unit * 0.8} ${tPt.x - unit * 1.1},${tPt.y + unit * 0.8}" 
+                 fill="${topColor}" stroke="rgba(0,0,0,0.2)" stroke-width="0.8"/>
+        <!-- Neck post -->
+        <rect x="${tPt.x - unit * 0.25}" y="${tPt.y - unit * 1.5}" width="${unit * 0.5}" height="${unit * 0.35}" fill="#f5cd2f"/>
+        <!-- Hands -->
+        <circle cx="${tPt.x - unit * 1.3}" cy="${tPt.y + unit * 0.4}" r="${unit * 0.3}" fill="none" stroke="#f5cd2f" stroke-width="2"/>
+        <circle cx="${tPt.x + unit * 1.3}" cy="${tPt.y + unit * 0.4}" r="${unit * 0.3}" fill="none" stroke="#f5cd2f" stroke-width="2"/>
+      `;
+    } else if (type === 'minifig_legs') {
+      // Minifigure legs & hips
+      const lPt = iso(0, brickHeightPx * 0.5, 0);
+      svgElements += `
+        <!-- Hips -->
+        <rect x="${lPt.x - unit * 1.1}" y="${lPt.y - unit}" width="${unit * 2.2}" height="${unit * 0.45}" fill="${leftColor}" stroke="#333" stroke-width="0.6"/>
+        <!-- Left Leg -->
+        <rect x="${lPt.x - unit * 1.05}" y="${lPt.y - unit * 0.55}" width="${unit * 0.95}" height="${unit * 1.5}" rx="1" fill="${topColor}" stroke="#333" stroke-width="0.6"/>
+        <!-- Right Leg -->
+        <rect x="${lPt.x + unit * 0.1}" y="${lPt.y - unit * 0.55}" width="${unit * 0.95}" height="${unit * 1.5}" rx="1" fill="${rightColor}" stroke="#333" stroke-width="0.6"/>
+      `;
+    } else if (type === 'minifig_complete') {
+      // Complete Minifigure (Hat, Head with smile, Torso, Legs)
+      const mPt = iso(0, brickHeightPx * 0.45, 0);
+      svgElements += `
+        <!-- Cap -->
+        <ellipse cx="${mPt.x}" cy="${mPt.y - unit * 2.2}" rx="${unit * 0.9}" ry="${unit * 0.45}" fill="#d01012"/>
+        <path d="M ${mPt.x - unit * 0.8} ${mPt.y - unit * 2.1} L ${mPt.x + unit * 1.3} ${mPt.y - unit * 1.9}" stroke="#d01012" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Head -->
+        <rect x="${mPt.x - unit * 0.7}" y="${mPt.y - unit * 2.0}" width="${unit * 1.4}" height="${unit * 1.2}" rx="2" fill="#f5cd2f" stroke="#cfa212" stroke-width="0.6"/>
+        <!-- Eyes & Smile -->
+        <circle cx="${mPt.x - unit * 0.25}" cy="${mPt.y - unit * 1.5}" r="${unit * 0.12}" fill="#111"/>
+        <circle cx="${mPt.x + unit * 0.25}" cy="${mPt.y - unit * 1.5}" r="${unit * 0.12}" fill="#111"/>
+        <path d="M ${mPt.x - unit * 0.3} ${mPt.y - unit * 1.15} Q ${mPt.x} ${mPt.y - unit * 0.9} ${mPt.x + unit * 0.3} ${mPt.y - unit * 1.15}" stroke="#111" stroke-width="0.8" fill="none"/>
+        <!-- Torso -->
+        <polygon points="${mPt.x - unit * 0.6},${mPt.y - unit * 0.7} ${mPt.x + unit * 0.6},${mPt.y - unit * 0.7} ${mPt.x + unit * 0.9},${mPt.y + unit * 0.6} ${mPt.x - unit * 0.9},${mPt.y + unit * 0.6}" 
+                 fill="#0055bf" stroke="#003d8a" stroke-width="0.6"/>
+        <!-- Hands -->
+        <circle cx="${mPt.x - unit * 1.1}" cy="${mPt.y + unit * 0.2}" r="${unit * 0.2}" fill="none" stroke="#f5cd2f" stroke-width="1.5"/>
+        <circle cx="${mPt.x + unit * 1.1}" cy="${mPt.y + unit * 0.2}" r="${unit * 0.2}" fill="none" stroke="#f5cd2f" stroke-width="1.5"/>
+        <!-- Legs -->
+        <rect x="${mPt.x - unit * 0.8}" y="${mPt.y + unit * 0.65}" width="${unit * 0.75}" height="${unit * 1.2}" fill="#1e2329"/>
+        <rect x="${mPt.x + unit * 0.05}" y="${mPt.y + unit * 0.65}" width="${unit * 0.75}" height="${unit * 1.2}" fill="#1e2329"/>
+      `;
+    } else if (type === 'minifig_cap') {
+      const cPt = iso(0, brickHeightPx * 0.5, 0);
+      svgElements += `
+        <ellipse cx="${cPt.x}" cy="${cPt.y}" rx="${unit * 1.2}" ry="${unit * 0.6}" fill="${topColor}" stroke="rgba(0,0,0,0.2)" stroke-width="0.8"/>
+        <path d="M ${cPt.x - unit * 1.1} ${cPt.y} Q ${cPt.x + unit * 1.6} ${cPt.y + 4} ${cPt.x + unit * 1.4} ${cPt.y - 3}" stroke="${topColor}" stroke-width="3" stroke-linecap="round"/>
+      `;
+    } else if (type === 'minifig_hair') {
+      const hPt = iso(0, brickHeightPx * 0.5, 0);
+      svgElements += `
+        <ellipse cx="${hPt.x}" cy="${hPt.y}" rx="${unit * 1.1}" ry="${unit * 0.7}" fill="#583927" stroke="#3c2417" stroke-width="0.8"/>
+        <path d="M ${hPt.x - unit} ${hPt.y} Q ${hPt.x} ${hPt.y + unit * 0.6} ${hPt.x + unit} ${hPt.y - unit * 0.3}" stroke="#3c2417" stroke-width="1.5" fill="none"/>
+      `;
     }
   }
 
