@@ -433,14 +433,14 @@ function createSingleWheelGeometry(def, side = 'left') {
     chassisGeos.push(studGeo);
   }
 
-  // Wheel dimensions (perfect ground clearance: touches ground at y = 0 without clipping)
-  const tireRadius = 0.45;
-  const tireWidth = 0.22;
-  const rimRadius = 0.28;
-  const rimWidth = 0.24;
+  // Wheel dimensions (bottom extends to y = -0.40 so when placed at layer 1, wheels touch ground at y = 0 and chassis is elevated by 0.40)
+  const tireRadius = 0.50;
+  const tireWidth = 0.24;
+  const rimRadius = 0.30;
+  const rimWidth = 0.26;
   const sign = side === 'left' ? -1 : 1;
   const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.02);
-  const yPos = 0.46;
+  const yPos = -0.40 + tireRadius; // 0.10
 
   // Axle pin connecting chassis to wheel
   const pinGeo = new THREE.CylinderGeometry(0.1, 0.1, tireWidth + 0.06, 12);
@@ -496,12 +496,12 @@ function createWheelAxleGeometry(def) {
     }
   }
 
-  // Wheels on Left and Right sides
+  // Wheels on Left and Right sides (bottom extends to y = -0.40)
   const tireRadius = 0.50;
   const tireWidth = 0.28;
   const rimRadius = 0.30;
   const rimWidth = 0.30;
-  const yPos = tireRadius; // touches ground at y = 0
+  const yPos = -0.40 + tireRadius; // 0.10: touches ground at y = 0 when at layer 1
 
   [-1, 1].forEach(sign => {
     const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.03);
@@ -561,12 +561,12 @@ function createWheelChassisGeometry(def) {
     }
   }
 
-  // 4 Wheels
+  // 4 Wheels (bottom extends to y = -0.40)
   const tireRadius = 0.50;
   const tireWidth = 0.28;
   const rimRadius = 0.30;
   const rimWidth = 0.30;
-  const yPos = tireRadius; // touches ground at y = 0
+  const yPos = -0.40 + tireRadius; // 0.10: touches ground at y = 0 when at layer 1
   const zOffsets = [-1.0 * STUD_SPACING, 1.0 * STUD_SPACING];
 
   zOffsets.forEach(z => {
@@ -622,11 +622,11 @@ function createWheelLargeGeometry(def) {
     }
   }
 
-  // 2 Large rugged wheels (touches ground at y = 0)
-  const tireRadius = 0.60;
+  // 2 Large rugged wheels (bottom extends to y = -0.40)
+  const tireRadius = 0.65;
   const tireWidth = 0.38;
-  const rimRadius = 0.34;
-  const yPos = tireRadius;
+  const rimRadius = 0.36;
+  const yPos = -0.40 + tireRadius; // 0.25: touches ground at y = 0 when at layer 1
 
   [-1, 1].forEach(sign => {
     const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.04);
@@ -788,7 +788,8 @@ function createWheelBaseGeometry(def) {
     [-xOffset, xOffset].forEach(x => {
       const wheelGeo = new THREE.CylinderGeometry(wheelRadius, wheelRadius, wheelThickness, 20);
       wheelGeo.rotateZ(Math.PI / 2);
-      wheelGeo.translate(x, 0.35, z);
+      const yPos = -0.40 + wheelRadius;
+      wheelGeo.translate(x, yPos, z);
       geometries.push(wheelGeo);
     });
   });

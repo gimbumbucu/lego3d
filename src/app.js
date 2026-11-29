@@ -395,7 +395,11 @@ export class BrickStudioApp {
         targetZ += hitNormal.z * 0.5;
       }
     } else {
-      targetLayer = 0;
+      // Baseplate hit:
+      // Wheel bricks default to Layer 1 (chassis elevated 0.4 units, wheels resting on floor)
+      // so cars have realistic ground clearance and never get stuck into the baseplate!
+      const isWheel = def.type && (def.type.startsWith('wheel') || def.type === 'wheel');
+      targetLayer = isWheel ? 1 : 0;
     }
 
     // Apply manual layer offset
@@ -409,8 +413,9 @@ export class BrickStudioApp {
     this.ghostMesh.position.set(snapX, layerToY(targetLayer), snapZ);
     this.ghostMesh.rotation.y = THREE.MathUtils.degToRad(this.currentRotation);
 
+    const isWheel = def.type && (def.type.startsWith('wheel') || def.type === 'wheel');
     const voxels = getOccupiedVoxels(snapX, targetLayer, snapZ, effWidth, effLength, layers);
-    const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0);
+    const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel);
     this.setGhostValidity(canPlace);
   }
 
@@ -477,8 +482,9 @@ export class BrickStudioApp {
   placeBrick(defId, colorId, x, layer, z, rotation, recordUndo = true) {
     const brick = new BrickInstance(defId, colorId, x, layer, z, rotation);
     const voxels = brick.getVoxels();
+    const isWheel = brick.def.type && (brick.def.type.startsWith('wheel') || brick.def.type === 'wheel');
 
-    if (!this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0)) {
+    if (!this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel)) {
       return null;
     }
 
@@ -523,7 +529,8 @@ export class BrickStudioApp {
         this.ghostPos.layer = Math.max(0, this.ghostPos.layer + delta);
         this.ghostMesh.position.y = layerToY(this.ghostPos.layer);
         const voxels = getOccupiedVoxels(this.ghostPos.x, this.ghostPos.layer, this.ghostPos.z, effWidth, effLength, layers);
-        const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0);
+        const isWheel = def.type && (def.type.startsWith('wheel') || def.type === 'wheel');
+        const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel);
         this.setGhostValidity(canPlace);
       }
     }

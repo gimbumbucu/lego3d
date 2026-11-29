@@ -105,7 +105,7 @@ export class VoxelGrid {
     return true;
   }
 
-  canPlaceBrick(voxels, ignoreBrickId = null, allowFloating = false) {
+  canPlaceBrick(voxels, ignoreBrickId = null, allowFloating = false, isWheel = false) {
     // Check collision
     for (const v of voxels) {
       // Must not be below ground
@@ -127,6 +127,10 @@ export class VoxelGrid {
     const minLayer = Math.min(...voxels.map(v => v.layer));
     if (minLayer === 0) {
       return true; // Directly on baseplate
+    }
+    // Wheel bricks at layer 1 are naturally supported by their wheels resting on the baseplate
+    if (isWheel && minLayer === 1) {
+      return true;
     }
 
     let hasSupport = false;
