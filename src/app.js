@@ -822,19 +822,6 @@ export class BrickStudioApp {
         this.voxelGrid.addBrick(brick);
         this.scene.add(brick.mesh);
       }
-    } else {
-      if (project.name === '나의 첫 번째 레고 작품' && project.brickCount === 0) {
-        const duckPreset = PRESET_MODELS.find(p => p.id === 'duck');
-        if (duckPreset) {
-          for (const b of duckPreset.bricks) {
-            const brick = new BrickInstance(b.defId, b.colorId, b.x, b.layer, b.z, b.rotation || 0);
-            this.bricks.set(brick.id, brick);
-            this.voxelGrid.addBrick(brick);
-            this.scene.add(brick.mesh);
-          }
-          this.saveActiveProject(false);
-        }
-      }
     }
 
     this.updateProjectHeaderUI();
