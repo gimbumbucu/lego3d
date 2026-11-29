@@ -357,14 +357,21 @@ body, html {
   padding: 6px 8px 0;
   gap: 4px;
   border-bottom: 1px solid var(--border-color);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.category-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .category-tab {
-  flex: 1;
-  padding: 8px 2px;
+  flex: 0 0 auto;
+  padding: 7px 9px;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
+  white-space: nowrap;
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;

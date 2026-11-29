@@ -169,15 +169,64 @@ export function renderBrickSvg(brickDef, baseColor = '#d01012') {
       }
     }
 
-    // Wheel decoration if wheel_base
-    if (type === 'wheel') {
-      const wheelR = unit * 0.75;
+    // Decorations based on part type
+    if (type === 'wheel' || type === 'wheel_pair' || type === 'wheel_large') {
+      const wheelR = type === 'wheel_large' ? unit * 1.1 : unit * 0.78;
       const wheelRy = wheelR * sin30;
-      const wPt = iso(-halfW - 0.2, 2, 0);
+      const wPt1 = iso(-halfW - 0.2, 2, -halfL * 0.5);
+      const wPt2 = iso(-halfW - 0.2, 2, halfL * 0.5);
       svgElements += `
-        <!-- Left Wheel -->
-        <ellipse cx="${wPt.x}" cy="${wPt.y}" rx="${wheelR}" ry="${wheelRy * 1.5}" fill="#111" stroke="#333" stroke-width="1"/>
-        <ellipse cx="${wPt.x}" cy="${wPt.y}" rx="${wheelR * 0.4}" ry="${wheelRy * 0.6}" fill="#888"/>
+        <!-- Wheels -->
+        <ellipse cx="${wPt1.x}" cy="${wPt1.y}" rx="${wheelR}" ry="${wheelRy * 1.4}" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
+        <ellipse cx="${wPt1.x}" cy="${wPt1.y}" rx="${wheelR * 0.45}" ry="${wheelRy * 0.6}" fill="#777"/>
+        <ellipse cx="${wPt2.x}" cy="${wPt2.y}" rx="${wheelR}" ry="${wheelRy * 1.4}" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
+        <ellipse cx="${wPt2.x}" cy="${wPt2.y}" rx="${wheelR * 0.45}" ry="${wheelRy * 0.6}" fill="#777"/>
+      `;
+    } else if (type === 'door') {
+      // Door panel inset and knob
+      const dPt = iso(0, brickHeightPx * 0.45, halfL);
+      svgElements += `
+        <!-- Door Inset -->
+        <rect x="${dPt.x - unit * 1.2}" y="${dPt.y - brickHeightPx * 0.35}" width="${unit * 2.4}" height="${brickHeightPx * 0.7}" 
+              rx="2" fill="rgba(0,0,0,0.18)" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+        <!-- Door Knob -->
+        <circle cx="${dPt.x + unit * 0.6}" cy="${dPt.y}" r="${unit * 0.2}" fill="#ffd700" stroke="#b8860b" stroke-width="0.6"/>
+      `;
+    } else if (type === 'window' || type === 'windshield') {
+      // Window glass pane + mullions
+      const wPt = iso(0, brickHeightPx * 0.5, halfL);
+      svgElements += `
+        <!-- Window Frame -->
+        <rect x="${wPt.x - unit * 1.2}" y="${wPt.y - brickHeightPx * 0.35}" width="${unit * 2.4}" height="${brickHeightPx * 0.7}" 
+              rx="1" fill="#7fd3ed" fill-opacity="0.6" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
+        <!-- Window Cross -->
+        <line x1="${wPt.x}" y1="${wPt.y - brickHeightPx * 0.35}" x2="${wPt.x}" y2="${wPt.y + brickHeightPx * 0.35}" stroke="rgba(255,255,255,0.8)" stroke-width="0.8"/>
+        <line x1="${wPt.x - unit * 1.2}" y1="${wPt.y}" x2="${wPt.x + unit * 1.2}" y2="${wPt.y}" stroke="rgba(255,255,255,0.8)" stroke-width="0.8"/>
+      `;
+    } else if (type === 'car_door_left' || type === 'car_door_right') {
+      // Car door with window opening and handle
+      const cPt = iso(0, brickHeightPx * 0.4, halfL);
+      svgElements += `
+        <!-- Window Opening -->
+        <polygon points="${cPt.x - unit},${cPt.y - brickHeightPx * 0.3} ${cPt.x + unit},${cPt.y - brickHeightPx * 0.3} ${cPt.x + unit * 0.8},${cPt.y} ${cPt.x - unit},${cPt.y}" 
+                 fill="#1e2329" fill-opacity="0.7" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+        <!-- Car Door Handle -->
+        <rect x="${cPt.x}" y="${cPt.y + 4}" width="${unit * 0.6}" height="2.5" rx="1" fill="#eee" stroke="#666" stroke-width="0.5"/>
+      `;
+    } else if (type === 'steering') {
+      // Steering wheel
+      const sPt = iso(0, brickHeightPx * 0.7, 0);
+      svgElements += `
+        <!-- Steering Column -->
+        <line x1="${sPt.x}" y1="${sPt.y}" x2="${sPt.x - 3}" y2="${sPt.y - 7}" stroke="#222" stroke-width="2"/>
+        <!-- Steering Wheel -->
+        <circle cx="${sPt.x - 3}" cy="${sPt.y - 7}" r="${unit * 0.6}" fill="none" stroke="#111" stroke-width="2"/>
+      `;
+    } else if (type === 'headlight') {
+      // Side headlight stud
+      const hPt = iso(0, brickHeightPx * 0.5, halfL);
+      svgElements += `
+        <circle cx="${hPt.x}" cy="${hPt.y}" r="${unit * 0.35}" fill="#ffeb3b" stroke="#f57f17" stroke-width="0.8"/>
       `;
     }
   }

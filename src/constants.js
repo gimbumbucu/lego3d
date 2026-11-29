@@ -57,7 +57,22 @@ export const BRICK_DEFINITIONS = [
   { id: 'slope_1x2', name: '1×2 지붕 슬로프', category: 'special', width: 1, length: 2, height: BRICK_HEIGHT, type: 'slope' },
   { id: 'slope_2x2', name: '2×2 지붕 슬로프', category: 'special', width: 2, length: 2, height: BRICK_HEIGHT, type: 'slope' },
   { id: 'round_1x1', name: '1×1 원형 브릭', category: 'special', width: 1, length: 1, height: BRICK_HEIGHT, type: 'cylinder' },
-  { id: 'wheel_base_2x2', name: '2×2 바퀴 베이스', category: 'special', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel' }
+  { id: 'wheel_base_2x2', name: '2×2 바퀴 베이스', category: 'special', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel' },
+
+  // Doors & Windows (문 / 창문)
+  { id: 'door_1x4x5', name: '1×4 클래식 문', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT * 4, type: 'door' },
+  { id: 'door_1x2x3', name: '1×2 실내/소형 문', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT * 3, type: 'door' },
+  { id: 'window_1x4x3', name: '1×4 격자 창문', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT * 3, type: 'window' },
+  { id: 'window_1x2x2', name: '1×2 슬림 창문', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT * 2, type: 'window' },
+  { id: 'windshield_2x4', name: '2×4 자동차 앞유리', category: 'doors_windows', width: 2, length: 4, height: BRICK_HEIGHT * 2, type: 'windshield' },
+
+  // Vehicle & Wheels (자동차 / 바퀴 부품)
+  { id: 'wheel_pair_2x4', name: '2×4 자동차 바퀴 세트', category: 'vehicle', width: 2, length: 4, height: BRICK_HEIGHT, type: 'wheel_pair' },
+  { id: 'wheel_large_2x2', name: '2×2 대형 오프로드 휠', category: 'vehicle', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel_large' },
+  { id: 'car_door_left_1x3', name: '1×3 자동차 좌측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_left' },
+  { id: 'car_door_right_1x3', name: '1×3 자동차 우측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_right' },
+  { id: 'steering_wheel_1x2', name: '1×2 스티어링 운전대', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'steering' },
+  { id: 'headlight_1x1', name: '1×1 자동차 전조등 브릭', category: 'vehicle', width: 1, length: 1, height: BRICK_HEIGHT, type: 'headlight' }
 ];
 
 export const BRICK_MAP = new Map(BRICK_DEFINITIONS.map(b => [b.id, b]));

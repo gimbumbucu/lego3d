@@ -116,6 +116,381 @@ function createCylinderBrickGeometry(def) {
 }
 
 /**
+ * Generates geometry for house door with frame and handle
+ */
+function createDoorGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+  const frameThick = 0.22;
+
+  // Left frame column
+  const colL = new THREE.BoxGeometry(bodyW, height, frameThick);
+  colL.translate(0, height / 2, -(bodyL / 2 - frameThick / 2));
+  geometries.push(colL);
+
+  // Right frame column
+  const colR = new THREE.BoxGeometry(bodyW, height, frameThick);
+  colR.translate(0, height / 2, bodyL / 2 - frameThick / 2);
+  geometries.push(colR);
+
+  // Top frame header
+  const topHeader = new THREE.BoxGeometry(bodyW, 0.4, bodyL);
+  topHeader.translate(0, height - 0.2, 0);
+  geometries.push(topHeader);
+
+  // Bottom threshold
+  const bottomThresh = new THREE.BoxGeometry(bodyW, 0.2, bodyL);
+  bottomThresh.translate(0, 0.1, 0);
+  geometries.push(bottomThresh);
+
+  // Recessed door panel
+  const panelHeight = height - 0.6;
+  const panelLength = bodyL - frameThick * 2;
+  const panel = new THREE.BoxGeometry(bodyW * 0.45, panelHeight, panelLength);
+  panel.translate(0, 0.2 + panelHeight / 2, 0);
+  geometries.push(panel);
+
+  // Door handle (knob)
+  const knob = new THREE.CylinderGeometry(0.08, 0.08, 0.16, 12);
+  knob.rotateZ(Math.PI / 2);
+  knob.translate(bodyW * 0.32, height * 0.45, panelLength * 0.3);
+  geometries.push(knob);
+
+  // Top studs for connecting bricks on top
+  for (let ix = 0; ix < width; ix++) {
+    for (let iz = 0; iz < length; iz++) {
+      const sx = (ix - (width - 1) / 2) * STUD_SPACING;
+      const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+      const studGeo = createStudGeometry(sx, height, sz);
+      geometries.push(studGeo);
+    }
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for window with glass frame and cross pane
+ */
+function createWindowGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+  const frameThick = 0.2;
+
+  // Outer frame: left, right, top, bottom
+  const colL = new THREE.BoxGeometry(bodyW, height, frameThick);
+  colL.translate(0, height / 2, -(bodyL / 2 - frameThick / 2));
+  geometries.push(colL);
+
+  const colR = new THREE.BoxGeometry(bodyW, height, frameThick);
+  colR.translate(0, height / 2, bodyL / 2 - frameThick / 2);
+  geometries.push(colR);
+
+  const topH = new THREE.BoxGeometry(bodyW, 0.35, bodyL);
+  topH.translate(0, height - 0.175, 0);
+  geometries.push(topH);
+
+  const botH = new THREE.BoxGeometry(bodyW, 0.35, bodyL);
+  botH.translate(0, 0.175, 0);
+  geometries.push(botH);
+
+  // Window mullions (cross bars)
+  const midH = new THREE.BoxGeometry(bodyW * 0.6, 0.12, bodyL - frameThick * 2);
+  midH.translate(0, height / 2, 0);
+  geometries.push(midH);
+
+  const midV = new THREE.BoxGeometry(bodyW * 0.6, height - 0.7, 0.12);
+  midV.translate(0, height / 2, 0);
+  geometries.push(midV);
+
+  // Recessed window pane
+  const pane = new THREE.BoxGeometry(0.08, height - 0.7, bodyL - frameThick * 2);
+  pane.translate(0, height / 2, 0);
+  geometries.push(pane);
+
+  // Top studs
+  for (let ix = 0; ix < width; ix++) {
+    for (let iz = 0; iz < length; iz++) {
+      const sx = (ix - (width - 1) / 2) * STUD_SPACING;
+      const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+      const studGeo = createStudGeometry(sx, height, sz);
+      geometries.push(studGeo);
+    }
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for 2x4 aerodynamic windshield
+ */
+function createWindshieldGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // Base 2x4 plate
+  const baseGeo = new THREE.BoxGeometry(bodyW, 0.3, bodyL);
+  baseGeo.translate(0, 0.15, 0);
+  geometries.push(baseGeo);
+
+  // Slanted canopy wedge
+  const shape = new THREE.Shape();
+  const halfW = bodyW / 2;
+  shape.moveTo(-halfW, 0.3);
+  shape.lineTo(halfW, 0.3);
+  shape.lineTo(0.3, height);
+  shape.lineTo(-0.3, height);
+  shape.closePath();
+
+  const extrudeSettings = { steps: 1, depth: bodyL - 0.2, bevelEnabled: false };
+  const canopy = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+  canopy.rotateY(Math.PI / 2);
+  canopy.translate(0, 0, -(bodyL - 0.2) / 2);
+  geometries.push(canopy);
+
+  // Top header studs (1x4 studs across the top ridge)
+  for (let iz = 0; iz < length; iz++) {
+    const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+    const studGeo = createStudGeometry(0, height, sz);
+    geometries.push(studGeo);
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for 2x4 car wheel pair (chassis + 4 wheels with rubber tires)
+ */
+function createWheelPairGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // Central chassis box
+  const chassisGeo = new THREE.BoxGeometry(bodyW, height, bodyL);
+  chassisGeo.translate(0, height / 2, 0);
+  geometries.push(chassisGeo);
+
+  // 4 Wheels
+  const tireRadius = 0.62;
+  const tireWidth = 0.32;
+  const rimRadius = 0.38;
+  const rimWidth = 0.34;
+  const xOffset = bodyW / 2 + tireWidth / 2 + 0.05;
+  const zOffsets = [-1.1 * STUD_SPACING, 1.1 * STUD_SPACING];
+
+  zOffsets.forEach(z => {
+    [-xOffset, xOffset].forEach(x => {
+      // Rubber tire
+      const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 20);
+      tireGeo.rotateZ(Math.PI / 2);
+      tireGeo.translate(x, 0.42, z);
+      geometries.push(tireGeo);
+
+      // Hubcap / rim
+      const rimGeo = new THREE.CylinderGeometry(rimRadius, rimRadius, rimWidth, 16);
+      rimGeo.rotateZ(Math.PI / 2);
+      rimGeo.translate(x, 0.42, z);
+      geometries.push(rimGeo);
+    });
+  });
+
+  // Top 2x4 studs
+  for (let ix = 0; ix < width; ix++) {
+    for (let iz = 0; iz < length; iz++) {
+      const sx = (ix - (width - 1) / 2) * STUD_SPACING;
+      const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+      const studGeo = createStudGeometry(sx, height, sz);
+      geometries.push(studGeo);
+    }
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for 2x2 large off-road wheels
+ */
+function createWheelLargeGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // Central chassis box
+  const chassisGeo = new THREE.BoxGeometry(bodyW, height, bodyL);
+  chassisGeo.translate(0, height / 2, 0);
+  geometries.push(chassisGeo);
+
+  // 2 Large rugged wheels on left & right
+  const tireRadius = 0.85;
+  const tireWidth = 0.45;
+  const xOffset = bodyW / 2 + tireWidth / 2 + 0.06;
+
+  [-xOffset, xOffset].forEach(x => {
+    const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 24);
+    tireGeo.rotateZ(Math.PI / 2);
+    tireGeo.translate(x, 0.55, 0);
+    geometries.push(tireGeo);
+
+    const rimGeo = new THREE.CylinderGeometry(tireRadius * 0.55, tireRadius * 0.55, tireWidth + 0.02, 16);
+    rimGeo.rotateZ(Math.PI / 2);
+    rimGeo.translate(x, 0.55, 0);
+    geometries.push(rimGeo);
+  });
+
+  // Top 2x2 studs
+  for (let ix = 0; ix < width; ix++) {
+    for (let iz = 0; iz < length; iz++) {
+      const sx = (ix - (width - 1) / 2) * STUD_SPACING;
+      const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+      const studGeo = createStudGeometry(sx, height, sz);
+      geometries.push(studGeo);
+    }
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for 1x3 vehicle car door (left or right)
+ */
+function createCarDoorGeometry(def, side = 'left') {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+  const doorThickness = 0.28;
+
+  // Lower solid door body
+  const lowerHeight = height * 0.55;
+  const lowerGeo = new THREE.BoxGeometry(doorThickness, lowerHeight, bodyL);
+  lowerGeo.translate(0, lowerHeight / 2, 0);
+  geometries.push(lowerGeo);
+
+  // Upper window pillars & frame (hollow window opening)
+  const upperHeight = height - lowerHeight;
+  const pillarW = 0.25;
+
+  // Front pillar
+  const pillarFront = new THREE.BoxGeometry(doorThickness, upperHeight, pillarW);
+  pillarFront.translate(0, lowerHeight + upperHeight / 2, bodyL / 2 - pillarW / 2);
+  geometries.push(pillarFront);
+
+  // Back pillar
+  const pillarBack = new THREE.BoxGeometry(doorThickness, upperHeight, pillarW);
+  pillarBack.translate(0, lowerHeight + upperHeight / 2, -(bodyL / 2 - pillarW / 2));
+  geometries.push(pillarBack);
+
+  // Upper window lintel
+  const windowTop = new THREE.BoxGeometry(doorThickness, 0.2, bodyL);
+  windowTop.translate(0, height - 0.1, 0);
+  geometries.push(windowTop);
+
+  // Door handle on outer side
+  const handleSign = side === 'left' ? -1 : 1;
+  const handle = new THREE.BoxGeometry(0.12, 0.12, 0.45);
+  handle.translate(handleSign * (doorThickness / 2 + 0.06), lowerHeight * 0.75, 0.2);
+  geometries.push(handle);
+
+  // Top studs: 1 stud at each end
+  const s1 = createStudGeometry(0, height, -(length - 1) / 2 * STUD_SPACING);
+  const s2 = createStudGeometry(0, height, (length - 1) / 2 * STUD_SPACING);
+  geometries.push(s1, s2);
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for 1x2 steering wheel brick
+ */
+function createSteeringGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // 1x2 low base plate
+  const baseH = PLATE_HEIGHT;
+  const baseGeo = new THREE.BoxGeometry(bodyW, baseH, bodyL);
+  baseGeo.translate(0, baseH / 2, 0);
+  geometries.push(baseGeo);
+
+  // Angled steering column
+  const column = new THREE.CylinderGeometry(0.08, 0.08, 0.8, 12);
+  column.rotateX(Math.PI / 4);
+  column.translate(0, baseH + 0.35, -0.1);
+  geometries.push(column);
+
+  // Steering wheel ring
+  const ring = new THREE.TorusGeometry(0.32, 0.06, 8, 18);
+  ring.rotateX(Math.PI / 4);
+  ring.translate(0, baseH + 0.65, -0.4);
+  geometries.push(ring);
+
+  // Center spoke
+  const spoke = new THREE.CylinderGeometry(0.04, 0.04, 0.6, 8);
+  spoke.rotateZ(Math.PI / 2);
+  spoke.rotateX(Math.PI / 4);
+  spoke.translate(0, baseH + 0.65, -0.4);
+  geometries.push(spoke);
+
+  // Base stud on the front half
+  const stud = createStudGeometry(0, baseH, 0.5 * STUD_SPACING);
+  geometries.push(stud);
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for 1x1 headlight / Erling brick with side stud
+ */
+function createHeadlightGeometry(def) {
+  const geometries = [];
+  const bodySize = STUD_SPACING - 0.04;
+
+  // Main 1x1 body
+  const bodyGeo = new THREE.BoxGeometry(bodySize, def.height, bodySize);
+  bodyGeo.translate(0, def.height / 2, 0);
+  geometries.push(bodyGeo);
+
+  // Top stud
+  const topStud = createStudGeometry(0, def.height, 0);
+  geometries.push(topStud);
+
+  // Front headlight stud protruding forward (+Z)
+  const frontStud = new THREE.CylinderGeometry(STUD_RADIUS, STUD_RADIUS, STUD_HEIGHT, 16);
+  frontStud.rotateX(Math.PI / 2);
+  frontStud.translate(0, def.height * 0.5, bodySize / 2 + STUD_HEIGHT / 2);
+  geometries.push(frontStud);
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
  * Generates geometry for wheel base brick
  */
 function createWheelBaseGeometry(def) {
@@ -165,6 +540,33 @@ export function getBrickGeometry(brickDefId) {
       break;
     case 'wheel':
       geo = createWheelBaseGeometry(def);
+      break;
+    case 'door':
+      geo = createDoorGeometry(def);
+      break;
+    case 'window':
+      geo = createWindowGeometry(def);
+      break;
+    case 'windshield':
+      geo = createWindshieldGeometry(def);
+      break;
+    case 'wheel_pair':
+      geo = createWheelPairGeometry(def);
+      break;
+    case 'wheel_large':
+      geo = createWheelLargeGeometry(def);
+      break;
+    case 'car_door_left':
+      geo = createCarDoorGeometry(def, 'left');
+      break;
+    case 'car_door_right':
+      geo = createCarDoorGeometry(def, 'right');
+      break;
+    case 'steering':
+      geo = createSteeringGeometry(def);
+      break;
+    case 'headlight':
+      geo = createHeadlightGeometry(def);
       break;
     case 'standard':
     default:
