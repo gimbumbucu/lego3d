@@ -4,7 +4,7 @@ export const BRICK_HEIGHT = 1.2;
 export const PLATE_HEIGHT = 0.4;
 export const STUD_RADIUS = 0.28;
 export const STUD_HEIGHT = 0.18;
-export const BASEPLATE_SIZE = 128; // 128x128 studs: massive horizon-spanning giant baseplate!
+export const BASEPLATE_SIZE = 200; // 200x200 studs (40,000 real 3D studs): massive horizon-spanning baseplate!
 
 // Authentic Lego Color Palette
 export const LEGO_COLORS = [

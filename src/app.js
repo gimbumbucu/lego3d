@@ -82,11 +82,11 @@ export class BrickStudioApp {
     this.scene = new THREE.Scene();
     const skyColor = new THREE.Color('#141722');
     this.scene.background = skyColor;
-    // Horizon atmospheric fog: blends the 8000-unit baseplate seamlessly into the horizon so edges are completely invisible!
-    this.scene.fog = new THREE.Fog(skyColor, 250, 1600);
+    // Horizon atmospheric fog: seamlessly fades the massive baseplate into the horizon so edges are invisible
+    this.scene.fog = new THREE.Fog(skyColor, 80, 220);
 
     const aspect = this.container.clientWidth / this.container.clientHeight;
-    this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 4000);
+    this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
     this.camera.position.set(28, 24, 34);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -105,7 +105,7 @@ export class BrickStudioApp {
     this.controls.minPolarAngle = 0.01;
     this.controls.maxPolarAngle = Math.PI - 0.01;
     this.controls.minDistance = 3;
-    this.controls.maxDistance = 500;
+    this.controls.maxDistance = 160;
     this.controls.target.set(0, 2, 0);
 
     // 360 Auto-Rotate configuration
