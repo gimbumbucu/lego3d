@@ -105,7 +105,7 @@ export class VoxelGrid {
     return true;
   }
 
-  canPlaceBrick(voxels, ignoreBrickId = null) {
+  canPlaceBrick(voxels, ignoreBrickId = null, allowFloating = false) {
     // Check collision
     for (const v of voxels) {
       // Must not be below ground
@@ -119,6 +119,8 @@ export class VoxelGrid {
         return false;
       }
     }
+
+    if (allowFloating) return true;
 
     // Check support: bottom layer must either be on baseplate (layer 0)
     // or rest on at least one brick below

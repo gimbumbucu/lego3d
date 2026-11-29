@@ -67,6 +67,7 @@ export class BrickStudioApp {
     this.ghostMesh = null;
     this.ghostValid = false;
     this.ghostPos = { x: 0, layer: 0, z: 0 };
+    this.manualLayerOffset = 0;
 
     this.currentCategory = 'brick';
 
@@ -284,11 +285,15 @@ export class BrickStudioApp {
         this.saveActiveProject(true);
       } else if (e.key === 'r' || e.key === 'R') {
         this.rotateCurrentBrick();
+      } else if (e.key === 'q' || e.key === 'Q') {
+        this.adjustHeightLayer(-1);
+      } else if (e.key === 'e' || e.key === 'E') {
+        this.adjustHeightLayer(1);
       } else if (e.key === 'v' || e.key === 'V') {
         this.setMode('orbit');
       } else if (e.key === 'b' || e.key === 'B') {
         this.setMode('build');
-      } else if (e.key === 'e' || e.key === 'E') {
+      } else if (e.key === 'd' || e.key === 'D') {
         this.setMode('delete');
       } else if (e.key === 'p' || e.key === 'P') {
         this.setMode('paint');
@@ -378,8 +383,12 @@ export class BrickStudioApp {
 
     if (hit.object.userData && hit.object.userData.isBrick) {
       const hitBrick = hit.object.userData.brickInstance;
-      if (hitNormal.y > 0.5) {
-        targetLayer = hitBrick.layer + hitBrick.getEffectiveDims().layers;
+      const hitDims = hitBrick.getEffectiveDims();
+      const hitBrickTopY = layerToY(hitBrick.layer + hitDims.layers);
+
+      // Relaxed top-surface detection: normal pointing upwards OR hit point near top of brick
+      if (hitNormal.y > 0.25 || hitPoint.y >= hitBrickTopY - 0.35) {
+        targetLayer = hitBrick.layer + hitDims.layers;
       } else {
         targetLayer = hitBrick.layer;
         targetX += hitNormal.x * 0.5;
@@ -389,6 +398,10 @@ export class BrickStudioApp {
       targetLayer = 0;
     }
 
+    // Apply manual layer offset
+    targetLayer = Math.max(0, targetLayer + this.manualLayerOffset);
+    this.updateHeightDisplay(targetLayer);
+
     const snapX = snapCoordinate(targetX, effWidth);
     const snapZ = snapCoordinate(targetZ, effLength);
 
@@ -397,7 +410,7 @@ export class BrickStudioApp {
     this.ghostMesh.rotation.y = THREE.MathUtils.degToRad(this.currentRotation);
 
     const voxels = getOccupiedVoxels(snapX, targetLayer, snapZ, effWidth, effLength, layers);
-    const canPlace = this.voxelGrid.canPlaceBrick(voxels);
+    const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0);
     this.setGhostValidity(canPlace);
   }
 
@@ -465,7 +478,7 @@ export class BrickStudioApp {
     const brick = new BrickInstance(defId, colorId, x, layer, z, rotation);
     const voxels = brick.getVoxels();
 
-    if (!this.voxelGrid.canPlaceBrick(voxels)) {
+    if (!this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0)) {
       return null;
     }
 
@@ -498,6 +511,50 @@ export class BrickStudioApp {
     }
 
     return brick;
+  }
+
+  adjustHeightLayer(delta) {
+    this.manualLayerOffset += delta;
+    this.updateHeightDisplay();
+    if (this.ghostMesh && this.ghostMesh.visible) {
+      const def = BRICK_MAP.get(this.currentBrickId);
+      if (def) {
+        const { effWidth, effLength, layers } = getEffectiveDimensions(def, this.currentRotation);
+        this.ghostPos.layer = Math.max(0, this.ghostPos.layer + delta);
+        this.ghostMesh.position.y = layerToY(this.ghostPos.layer);
+        const voxels = getOccupiedVoxels(this.ghostPos.x, this.ghostPos.layer, this.ghostPos.z, effWidth, effLength, layers);
+        const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0);
+        this.setGhostValidity(canPlace);
+      }
+    }
+  }
+
+  resetHeightLayer() {
+    this.manualLayerOffset = 0;
+    this.updateHeightDisplay();
+  }
+
+  updateHeightDisplay(currentLayer = null) {
+    const heightEl = document.getElementById('height-level');
+    if (!heightEl) return;
+    if (this.manualLayerOffset === 0) {
+      if (currentLayer !== null) {
+        heightEl.textContent = `L${currentLayer} (자동)`;
+      } else {
+        heightEl.textContent = '자동 (Auto)';
+      }
+      heightEl.style.background = 'rgba(56, 189, 248, 0.15)';
+      heightEl.style.color = '#38bdf8';
+    } else {
+      const sign = this.manualLayerOffset > 0 ? `+${this.manualLayerOffset}` : `${this.manualLayerOffset}`;
+      if (currentLayer !== null) {
+        heightEl.textContent = `L${currentLayer} (${sign})`;
+      } else {
+        heightEl.textContent = `수동 (${sign})`;
+      }
+      heightEl.style.background = 'rgba(234, 179, 8, 0.2)';
+      heightEl.style.color = '#facc15';
+    }
   }
 
   removeBrick(brickId, recordUndo = true) {
@@ -1282,6 +1339,11 @@ export class BrickStudioApp {
 
     document.getElementById('btn-rotate')?.addEventListener('click', () => this.rotateCurrentBrick());
     document.getElementById('btn-mobile-rotate')?.addEventListener('click', () => this.rotateCurrentBrick());
+
+    // Manual Height / Layer adjustment controls
+    document.getElementById('btn-height-up')?.addEventListener('click', () => this.adjustHeightLayer(1));
+    document.getElementById('btn-height-down')?.addEventListener('click', () => this.adjustHeightLayer(-1));
+    document.getElementById('btn-height-auto')?.addEventListener('click', () => this.resetHeightLayer());
 
     // 360 Auto-Rotate Buttons
     document.getElementById('btn-auto-rotate')?.addEventListener('click', () => this.toggleAutoRotate());

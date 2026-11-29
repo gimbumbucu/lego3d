@@ -59,7 +59,7 @@ export const BRICK_DEFINITIONS = [
   { id: 'round_1x1', name: '1×1 원형 브릭', category: 'special', width: 1, length: 1, height: BRICK_HEIGHT, type: 'cylinder' },
   { id: 'wheel_base_2x2', name: '2×2 바퀴 베이스', category: 'special', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel' },
 
-  // Doors & Windows (문 / 창문 & 유리) - 콤팩트 미니 규격
+  // Doors, Windows & Fences (문 / 창문 / 울타리)
   { id: 'door_1x2x3', name: '1×2 콤팩트 문', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT * 2, type: 'door' },
   { id: 'door_1x4x5', name: '1×3 하우스 문', category: 'doors_windows', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'door' },
   { id: 'window_1x1', name: '1×1 미니 창문 (유리창)', category: 'doors_windows', width: 1, length: 1, height: BRICK_HEIGHT, type: 'window' },
@@ -68,12 +68,14 @@ export const BRICK_DEFINITIONS = [
   { id: 'glass_pane_1x2', name: '1×2 투명 유리 패널', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT, type: 'glass' },
   { id: 'glass_pane_1x4', name: '1×4 슬림 통유리', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT, type: 'glass' },
   { id: 'windshield_2x4', name: '2×4 자동차 투명 앞유리', category: 'doors_windows', width: 2, length: 4, height: BRICK_HEIGHT, type: 'windshield' },
+  { id: 'fence_1x4', name: '1×4 클래식 울타리', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT, type: 'fence' },
+  { id: 'fence_1x4_lattice', name: '1×4 격자 난간 울타리', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT, type: 'fence_lattice' },
+  { id: 'fence_1x2', name: '1×2 미니 울타리', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT, type: 'fence' },
 
   // Vehicle & Wheels (자동차 / 바퀴 부품)
   { id: 'wheel_left_1x2', name: '1×2 좌측 단일 바퀴', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'wheel_single_left' },
   { id: 'wheel_right_1x2', name: '1×2 우측 단일 바퀴', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'wheel_single_right' },
   { id: 'wheel_base_2x2', name: '2×2 표준 차축 바퀴 (좌우 한쌍)', category: 'vehicle', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel_axle_2x2' },
-  { id: 'wheel_pair_2x4', name: '2×4 4륜 자동차 섀시 세트', category: 'vehicle', width: 2, length: 4, height: BRICK_HEIGHT, type: 'wheel_chassis_2x4' },
   { id: 'wheel_large_2x2', name: '2×2 대형 오프로드 휠', category: 'vehicle', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel_large' },
   { id: 'car_door_left_1x3', name: '1×3 자동차 좌측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_left' },
   { id: 'car_door_right_1x3', name: '1×3 자동차 우측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_right' },

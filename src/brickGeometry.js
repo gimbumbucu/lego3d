@@ -280,37 +280,130 @@ function createWindshieldGeometry(def) {
   baseGeo.translate(0, baseH / 2, 0);
   frameGeos.push(baseGeo);
 
-  // Top header ridge
-  const headerH = 0.16;
-  const headerGeo = new THREE.BoxGeometry(0.35, headerH, bodyL);
-  headerGeo.translate(0, height - headerH / 2, 0);
+  // Top header ridge across the top back (+X)
+  const headerW = 0.45;
+  const headerH = 0.18;
+  const headerGeo = new THREE.BoxGeometry(headerW, headerH, bodyL);
+  headerGeo.translate(bodyW / 2 - headerW / 2, height - headerH / 2, 0);
   frameGeos.push(headerGeo);
 
   // Top header studs (1x4 studs across the top ridge)
   for (let iz = 0; iz < length; iz++) {
     const sz = (iz - (length - 1) / 2) * STUD_SPACING;
-    const studGeo = createStudGeometry(0, height, sz);
+    const studGeo = createStudGeometry(bodyW / 2 - headerW / 2, height, sz);
     frameGeos.push(studGeo);
   }
 
   const frameMerged = BufferGeometryUtils.mergeGeometries(frameGeos, false);
 
-  // Group 1: Slanted transparent glass canopy
+  // Group 1: Slanted transparent glass canopy sloping from front (-X) up to roof (+X)
   const shape = new THREE.Shape();
   const halfW = bodyW / 2;
-  shape.moveTo(-halfW + 0.06, baseH);
-  shape.lineTo(halfW - 0.06, baseH);
-  shape.lineTo(0.18, height - 0.02);
-  shape.lineTo(-0.18, height - 0.02);
+  shape.moveTo(-halfW + 0.08, baseH);
+  shape.lineTo(halfW - headerW, baseH);
+  shape.lineTo(halfW - headerW, height - 0.02);
+  shape.lineTo(-halfW + 0.16, baseH + 0.06);
   shape.closePath();
 
+  // Extrude along Z across the 4-stud width of the car
   const extrudeSettings = { steps: 1, depth: bodyL - 0.08, bevelEnabled: false };
   const canopyGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-  canopyGeo.rotateY(Math.PI / 2);
   canopyGeo.translate(0, 0, -(bodyL - 0.08) / 2);
 
   // Multi-material merge
   const merged = BufferGeometryUtils.mergeGeometries([frameMerged, canopyGeo], true);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for classic picket fence
+ */
+function createFenceGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // Bottom rail
+  const railH = 0.16;
+  const railThick = 0.18;
+  const botRail = new THREE.BoxGeometry(railThick, railH, bodyL);
+  botRail.translate(0, railH / 2, 0);
+  geometries.push(botRail);
+
+  // Top handrail
+  const topRail = new THREE.BoxGeometry(railThick + 0.04, railH, bodyL);
+  topRail.translate(0, height - railH / 2, 0);
+  geometries.push(topRail);
+
+  // Vertical pickets / posts
+  const postThick = 0.2;
+  const postH = height;
+  const numPosts = length;
+  for (let i = 0; i < numPosts; i++) {
+    const zPos = (i - (numPosts - 1) / 2) * STUD_SPACING;
+    const postGeo = new THREE.BoxGeometry(postThick, postH, postThick);
+    postGeo.translate(0, postH / 2, zPos);
+    geometries.push(postGeo);
+
+    // Top stud
+    const studGeo = createStudGeometry(0, height, zPos);
+    geometries.push(studGeo);
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for lattice / spindle fence railing
+ */
+function createFenceLatticeGeometry(def) {
+  const { width, length, height } = def;
+  const geometries = [];
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // Outer frame: Top and bottom rails
+  const railH = 0.18;
+  const railThick = 0.18;
+  const botRail = new THREE.BoxGeometry(railThick, railH, bodyL);
+  botRail.translate(0, railH / 2, 0);
+  geometries.push(botRail);
+
+  const topRail = new THREE.BoxGeometry(railThick + 0.04, railH, bodyL);
+  topRail.translate(0, height - railH / 2, 0);
+  geometries.push(topRail);
+
+  // End posts on left and right
+  const postW = 0.22;
+  const postL = new THREE.BoxGeometry(postW, height, postW);
+  postL.translate(0, height / 2, -(bodyL / 2 - postW / 2));
+  geometries.push(postL);
+
+  const postR = new THREE.BoxGeometry(postW, height, postW);
+  postR.translate(0, height / 2, bodyL / 2 - postW / 2);
+  geometries.push(postR);
+
+  // Vertical spindles inside
+  const innerH = height - railH * 2;
+  const numSpindles = length * 2 - 1;
+  const spindleSpacing = (bodyL - postW * 2) / (numSpindles + 1);
+  for (let i = 1; i <= numSpindles; i++) {
+    const zPos = -(bodyL / 2 - postW) + i * spindleSpacing;
+    const spindle = new THREE.CylinderGeometry(0.04, 0.04, innerH, 8);
+    spindle.translate(0, railH + innerH / 2, zPos);
+    geometries.push(spindle);
+  }
+
+  // Top studs
+  for (let i = 0; i < length; i++) {
+    const zPos = (i - (length - 1) / 2) * STUD_SPACING;
+    const studGeo = createStudGeometry(0, height, zPos);
+    geometries.push(studGeo);
+  }
+
+  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
   merged.computeVertexNormals();
   return merged;
 }
@@ -340,19 +433,19 @@ function createSingleWheelGeometry(def, side = 'left') {
     chassisGeos.push(studGeo);
   }
 
-  // Wheel dimensions (perfect ground clearance: touches ground at y = 0)
-  const tireRadius = 0.50;
-  const tireWidth = 0.28;
-  const rimRadius = 0.30;
-  const rimWidth = 0.30;
+  // Wheel dimensions (perfect ground clearance: touches ground at y = 0 without clipping)
+  const tireRadius = 0.45;
+  const tireWidth = 0.22;
+  const rimRadius = 0.28;
+  const rimWidth = 0.24;
   const sign = side === 'left' ? -1 : 1;
-  const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.03);
-  const yPos = tireRadius; // exactly touches ground at y = 0!
+  const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.02);
+  const yPos = 0.46;
 
   // Axle pin connecting chassis to wheel
-  const pinGeo = new THREE.CylinderGeometry(0.12, 0.12, tireWidth + 0.08, 12);
+  const pinGeo = new THREE.CylinderGeometry(0.1, 0.1, tireWidth + 0.06, 12);
   pinGeo.rotateZ(Math.PI / 2);
-  pinGeo.translate(sign * (bodyW / 2 + 0.06), yPos, 0);
+  pinGeo.translate(sign * (bodyW / 2 + 0.04), yPos, 0);
   chassisGeos.push(pinGeo);
 
   // Wheel Hubcap / Rim (Group 0 - chassis color)
@@ -996,6 +1089,12 @@ export function getBrickGeometry(brickDefId) {
       break;
     case 'glass':
       geo = createGlassPaneGeometry(def);
+      break;
+    case 'fence':
+      geo = createFenceGeometry(def);
+      break;
+    case 'fence_lattice':
+      geo = createFenceLatticeGeometry(def);
       break;
     case 'car_door_left':
       geo = createCarDoorGeometry(def, 'left');

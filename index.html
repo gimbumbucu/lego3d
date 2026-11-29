@@ -134,7 +134,7 @@
               <span>페인트</span>
               <span class="key-hint">[P]</span>
             </button>
-            <button class="mode-btn" data-mode="delete" title="삭제 모드 (E)">
+            <button class="mode-btn" data-mode="delete" title="삭제 모드 (D)">
               <span class="mode-icon">🗑️</span>
               <span>삭제</span>
               <span class="key-hint">[E]</span>
@@ -157,11 +157,30 @@
             </button>
           </div>
 
+          <!-- Height / Layer Control Bar -->
+          <div class="height-bar">
+            <div class="height-bar-label">
+              <span>설치 높이</span>
+              <span id="height-level" class="layer-pill">자동 (Auto)</span>
+            </div>
+            <div class="height-btn-group">
+              <button id="btn-height-down" class="btn btn-sm" title="높이 낮추기 [Q]">
+                <span>▼</span> [Q]
+              </button>
+              <button id="btn-height-auto" class="btn btn-sm btn-outline" title="자동 높이 스냅">
+                Auto
+              </button>
+              <button id="btn-height-up" class="btn btn-sm" title="높이 올리기 [E]">
+                <span>▲</span> [E]
+              </button>
+            </div>
+          </div>
+
           <!-- Brick Categories -->
           <div class="category-tabs">
             <button class="category-tab active" data-category="brick">기본 브릭</button>
             <button class="category-tab" data-category="plate">플레이트</button>
-            <button class="category-tab" data-category="doors_windows">문 / 창문</button>
+            <button class="category-tab" data-category="doors_windows">문 / 창문 / 울타리</button>
             <button class="category-tab" data-category="vehicle">자동차 / 바퀴</button>
             <button class="category-tab" data-category="minifig">미니피규어</button>
             <button class="category-tab" data-category="special">특수 부품</button>
