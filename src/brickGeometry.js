@@ -185,16 +185,18 @@ export function createBaseplate(size = BASEPLATE_SIZE) {
 
   const baseThickness = 0.3;
   const plateSize = size * STUD_SPACING;
+  // Endless horizon slab: extends 500 units so the green baseplate stretches into the distant horizon
+  const slabSize = Math.max(plateSize, 500);
 
   // Green baseplate slab
-  const slabGeo = new THREE.BoxGeometry(plateSize, baseThickness, plateSize);
+  const slabGeo = new THREE.BoxGeometry(slabSize, baseThickness, slabSize);
   slabGeo.translate(0, -baseThickness / 2, 0);
 
-  // Instanced studs for high performance
+  // Instanced studs for high performance (128x128 = 16,384 studs)
   const studCount = size * size;
-  const studGeo = new THREE.CylinderGeometry(STUD_RADIUS, STUD_RADIUS, STUD_HEIGHT, 16);
+  const studGeo = new THREE.CylinderGeometry(STUD_RADIUS, STUD_RADIUS, STUD_HEIGHT, 12);
   const baseMat = new THREE.MeshStandardMaterial({
-    color: 0x228b22, // Forest Lego Green
+    color: 0x00852b, // Iconic Lego Green
     roughness: 0.35,
     metalness: 0.05
   });

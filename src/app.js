@@ -81,6 +81,8 @@ export class BrickStudioApp {
   initThree() {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#161922');
+    // Atmospheric distance fog: blends the massive baseplate seamlessly into the horizon so the end is endless!
+    this.scene.fog = new THREE.Fog('#161922', 85, 260);
 
     const aspect = this.container.clientWidth / this.container.clientHeight;
     this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
@@ -102,7 +104,7 @@ export class BrickStudioApp {
     this.controls.minPolarAngle = 0.01;
     this.controls.maxPolarAngle = Math.PI - 0.01;
     this.controls.minDistance = 3;
-    this.controls.maxDistance = 120;
+    this.controls.maxDistance = 260;
     this.controls.target.set(0, 2, 0);
 
     // 360 Auto-Rotate configuration
@@ -133,7 +135,7 @@ export class BrickStudioApp {
     dirLight1.shadow.mapSize.height = 2048;
     dirLight1.shadow.camera.near = 0.5;
     dirLight1.shadow.camera.far = 100;
-    const shadowD = 36;
+    const shadowD = 75;
     dirLight1.shadow.camera.left = -shadowD;
     dirLight1.shadow.camera.right = shadowD;
     dirLight1.shadow.camera.top = shadowD;
@@ -155,7 +157,7 @@ export class BrickStudioApp {
     this.scene.add(this.baseplateGroup);
 
     // Lowered studio floor so looking from below in 360° is completely unobstructed
-    const floorGeo = new THREE.PlaneGeometry(160, 160);
+    const floorGeo = new THREE.PlaneGeometry(600, 600);
     floorGeo.rotateX(-Math.PI / 2);
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0x141722,

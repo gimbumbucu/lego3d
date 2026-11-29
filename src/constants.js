@@ -4,7 +4,7 @@ export const BRICK_HEIGHT = 1.2;
 export const PLATE_HEIGHT = 0.4;
 export const STUD_RADIUS = 0.28;
 export const STUD_HEIGHT = 0.18;
-export const BASEPLATE_SIZE = 48; // 48x48 studs (Classic XL Baseplate, 2.25x larger building area!)
+export const BASEPLATE_SIZE = 128; // 128x128 studs: massive horizon-spanning giant baseplate!
 
 // Authentic Lego Color Palette
 export const LEGO_COLORS = [
