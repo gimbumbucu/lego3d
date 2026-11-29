@@ -377,6 +377,9 @@ export class BrickStudioApp {
     const hitPoint = hit.point;
     const hitNormal = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
 
+    const isDoor = def.type && (def.type.includes('door') || def.type === 'door');
+    const isWheel = def.type && (def.type.startsWith('wheel') || def.type === 'wheel');
+
     let targetLayer = 0;
     let targetX = hitPoint.x;
     let targetZ = hitPoint.z;
@@ -386,19 +389,38 @@ export class BrickStudioApp {
       const hitDims = hitBrick.getEffectiveDims();
       const hitBrickTopY = layerToY(hitBrick.layer + hitDims.layers);
 
-      // Relaxed top-surface detection: normal pointing upwards OR hit point near top of brick
-      if (hitNormal.y > 0.25 || hitPoint.y >= hitBrickTopY - 0.35) {
+      // Doors MUST ALWAYS be placed standing on top of blocks, never stuck sideways!
+      if (isDoor || hitNormal.y > 0.25 || hitPoint.y >= hitBrickTopY - 0.35) {
         targetLayer = hitBrick.layer + hitDims.layers;
       } else {
         targetLayer = hitBrick.layer;
         targetX += hitNormal.x * 0.5;
         targetZ += hitNormal.z * 0.5;
       }
+
+      // Edge snapping for doors: lock directly onto the outer perimeter/edge studs of the target block
+      if (isDoor) {
+        const bHalfW = hitDims.effWidth / 2;
+        const bHalfL = hitDims.effLength / 2;
+        const dHalfW = effWidth / 2;
+        const dHalfL = effLength / 2;
+
+        const minValidX = hitBrick.x - bHalfW + dHalfW;
+        const maxValidX = hitBrick.x + bHalfW - dHalfW;
+        const minValidZ = hitBrick.z - bHalfL + dHalfL;
+        const maxValidZ = hitBrick.z + bHalfL - dHalfL;
+
+        if (minValidX <= maxValidX) {
+          targetX = Math.max(minValidX, Math.min(maxValidX, targetX));
+        }
+        if (minValidZ <= maxValidZ) {
+          targetZ = Math.max(minValidZ, Math.min(maxValidZ, targetZ));
+        }
+      }
     } else {
       // Baseplate hit:
       // Wheel bricks default to Layer 1 (chassis elevated 0.4 units, wheels resting on floor)
       // so cars have realistic ground clearance and never get stuck into the baseplate!
-      const isWheel = def.type && (def.type.startsWith('wheel') || def.type === 'wheel');
       targetLayer = isWheel ? 1 : 0;
     }
 
@@ -413,9 +435,8 @@ export class BrickStudioApp {
     this.ghostMesh.position.set(snapX, layerToY(targetLayer), snapZ);
     this.ghostMesh.rotation.y = THREE.MathUtils.degToRad(this.currentRotation);
 
-    const isWheel = def.type && (def.type.startsWith('wheel') || def.type === 'wheel');
     const voxels = getOccupiedVoxels(snapX, targetLayer, snapZ, effWidth, effLength, layers);
-    const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel);
+    const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel, isDoor);
     this.setGhostValidity(canPlace);
   }
 
@@ -483,8 +504,9 @@ export class BrickStudioApp {
     const brick = new BrickInstance(defId, colorId, x, layer, z, rotation);
     const voxels = brick.getVoxels();
     const isWheel = brick.def.type && (brick.def.type.startsWith('wheel') || brick.def.type === 'wheel');
+    const isDoor = brick.def.type && (brick.def.type.includes('door') || brick.def.type === 'door');
 
-    if (!this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel)) {
+    if (!this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel, isDoor)) {
       return null;
     }
 
@@ -530,7 +552,8 @@ export class BrickStudioApp {
         this.ghostMesh.position.y = layerToY(this.ghostPos.layer);
         const voxels = getOccupiedVoxels(this.ghostPos.x, this.ghostPos.layer, this.ghostPos.z, effWidth, effLength, layers);
         const isWheel = def.type && (def.type.startsWith('wheel') || def.type === 'wheel');
-        const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel);
+        const isDoor = def.type && (def.type.includes('door') || def.type === 'door');
+        const canPlace = this.voxelGrid.canPlaceBrick(voxels, null, this.manualLayerOffset !== 0, isWheel, isDoor);
         this.setGhostValidity(canPlace);
       }
     }

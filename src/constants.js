@@ -71,14 +71,15 @@ export const BRICK_DEFINITIONS = [
   { id: 'fence_1x4_lattice', name: '1×4 격자 난간 울타리', category: 'doors_windows', width: 1, length: 4, height: BRICK_HEIGHT, type: 'fence_lattice' },
   { id: 'fence_1x2', name: '1×2 미니 울타리', category: 'doors_windows', width: 1, length: 2, height: BRICK_HEIGHT, type: 'fence' },
 
-  // Vehicle & Wheels (자동차 / 바퀴 부품)
+  // Vehicle & Wheels (자동차 / 바퀴 부품 - 단일 바퀴 구성)
   { id: 'wheel_left_1x2', name: '1×2 좌측 단일 바퀴', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'wheel_single_left' },
   { id: 'wheel_right_1x2', name: '1×2 우측 단일 바퀴', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'wheel_single_right' },
-  { id: 'wheel_base_2x2', name: '2×2 표준 차축 바퀴 (좌우 한쌍)', category: 'vehicle', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel_axle_2x2' },
-  { id: 'wheel_chassis_2x4', name: '2×4 자동차 차축 베이스 (4바퀴 완제품)', category: 'vehicle', width: 2, length: 4, height: BRICK_HEIGHT, type: 'wheel_chassis_2x4' },
-  { id: 'wheel_large_2x2', name: '2×2 대형 오프로드 휠', category: 'vehicle', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel_large' },
+  { id: 'wheel_left_large_1x2', name: '1×2 대형 좌측 단일 바퀴', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'wheel_single_large_left' },
+  { id: 'wheel_right_large_1x2', name: '1×2 대형 우측 단일 바퀴', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'wheel_single_large_right' },
   { id: 'car_door_left_1x3', name: '1×3 자동차 좌측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_left' },
   { id: 'car_door_right_1x3', name: '1×3 자동차 우측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_right' },
+  { id: 'car_door_left_1x2', name: '1×2 미니 자동차 좌측 문', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT * 2, type: 'car_door_left' },
+  { id: 'car_door_right_1x2', name: '1×2 미니 자동차 우측 문', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT * 2, type: 'car_door_right' },
   { id: 'steering_wheel_1x2', name: '1×2 스티어링 운전대', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'steering' },
   { id: 'headlight_1x1', name: '1×1 자동차 전조등 브릭', category: 'vehicle', width: 1, length: 1, height: BRICK_HEIGHT, type: 'headlight' },
 

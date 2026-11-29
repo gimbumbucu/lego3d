@@ -171,32 +171,23 @@ export function renderBrickSvg(brickDef, baseColor = '#d01012') {
 
     // Decorations based on part type
     if (type.includes('wheel')) {
-      const wheelR = type === 'wheel_large' ? unit * 1.05 : unit * 0.72;
+      const isLargeWheel = type.includes('large');
+      const wheelR = isLargeWheel ? unit * 1.05 : unit * 0.72;
       const wheelRy = wheelR * sin30;
 
-      if (type === 'wheel_single_left') {
+      if (type.includes('left')) {
         const wPt = iso(-halfW - 0.2, 2, 0);
         svgElements += `
           <!-- Single Left Wheel -->
           <ellipse cx="${wPt.x}" cy="${wPt.y}" rx="${wheelR}" ry="${wheelRy * 1.4}" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
           <ellipse cx="${wPt.x}" cy="${wPt.y}" rx="${wheelR * 0.45}" ry="${wheelRy * 0.6}" fill="#777"/>
         `;
-      } else if (type === 'wheel_single_right') {
+      } else {
         const wPt = iso(halfW + 0.2, 2, 0);
         svgElements += `
           <!-- Single Right Wheel -->
           <ellipse cx="${wPt.x}" cy="${wPt.y}" rx="${wheelR}" ry="${wheelRy * 1.4}" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
           <ellipse cx="${wPt.x}" cy="${wPt.y}" rx="${wheelR * 0.45}" ry="${wheelRy * 0.6}" fill="#777"/>
-        `;
-      } else {
-        const wPt1 = iso(-halfW - 0.2, 2, -halfL * 0.5);
-        const wPt2 = iso(-halfW - 0.2, 2, halfL * 0.5);
-        svgElements += `
-          <!-- Wheels -->
-          <ellipse cx="${wPt1.x}" cy="${wPt1.y}" rx="${wheelR}" ry="${wheelRy * 1.4}" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
-          <ellipse cx="${wPt1.x}" cy="${wPt1.y}" rx="${wheelR * 0.45}" ry="${wheelRy * 0.6}" fill="#777"/>
-          <ellipse cx="${wPt2.x}" cy="${wPt2.y}" rx="${wheelR}" ry="${wheelRy * 1.4}" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
-          <ellipse cx="${wPt2.x}" cy="${wPt2.y}" rx="${wheelR * 0.45}" ry="${wheelRy * 0.6}" fill="#777"/>
         `;
       }
     } else if (type === 'door') {

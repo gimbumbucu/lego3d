@@ -413,7 +413,7 @@ function createFenceLatticeGeometry(def) {
  * Group 0 = Chassis + Hubcap + Studs
  * Group 1 = Real Charcoal Rubber Tire (touches ground at y = 0)
  */
-function createSingleWheelGeometry(def, side = 'left') {
+function createSingleWheelGeometry(def, side = 'left', isLarge = false) {
   const { width, length, height } = def;
   const chassisGeos = [];
   const tireGeos = [];
@@ -434,16 +434,16 @@ function createSingleWheelGeometry(def, side = 'left') {
   }
 
   // Wheel dimensions (bottom extends to y = -0.40 so when placed at layer 1, wheels touch ground at y = 0 and chassis is elevated by 0.40)
-  const tireRadius = 0.50;
-  const tireWidth = 0.24;
-  const rimRadius = 0.30;
-  const rimWidth = 0.26;
+  const tireRadius = isLarge ? 0.65 : 0.50;
+  const tireWidth = isLarge ? 0.36 : 0.24;
+  const rimRadius = isLarge ? 0.36 : 0.30;
+  const rimWidth = isLarge ? 0.36 : 0.26;
   const sign = side === 'left' ? -1 : 1;
   const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.02);
-  const yPos = -0.40 + tireRadius; // 0.10
+  const yPos = -0.40 + tireRadius; // touches ground at y = 0 when at layer 1
 
   // Axle pin connecting chassis to wheel
-  const pinGeo = new THREE.CylinderGeometry(0.1, 0.1, tireWidth + 0.06, 12);
+  const pinGeo = new THREE.CylinderGeometry(0.12, 0.12, tireWidth + 0.06, 12);
   pinGeo.rotateZ(Math.PI / 2);
   pinGeo.translate(sign * (bodyW / 2 + 0.04), yPos, 0);
   chassisGeos.push(pinGeo);
@@ -455,7 +455,7 @@ function createSingleWheelGeometry(def, side = 'left') {
   chassisGeos.push(rimGeo);
 
   // Rubber Tire (Group 1 - real charcoal rubber)
-  const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 20);
+  const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, isLarge ? 24 : 20);
   tireGeo.rotateZ(Math.PI / 2);
   tireGeo.translate(xPos, yPos, 0);
   tireGeos.push(tireGeo);
@@ -1063,21 +1063,16 @@ export function getBrickGeometry(brickDefId) {
       geo = createCylinderBrickGeometry(def);
       break;
     case 'wheel_single_left':
-      geo = createSingleWheelGeometry(def, 'left');
+      geo = createSingleWheelGeometry(def, 'left', false);
       break;
     case 'wheel_single_right':
-      geo = createSingleWheelGeometry(def, 'right');
+      geo = createSingleWheelGeometry(def, 'right', false);
       break;
-    case 'wheel_axle_2x2':
-    case 'wheel':
-      geo = createWheelAxleGeometry(def);
+    case 'wheel_single_large_left':
+      geo = createSingleWheelGeometry(def, 'left', true);
       break;
-    case 'wheel_chassis_2x4':
-    case 'wheel_pair':
-      geo = createWheelChassisGeometry(def);
-      break;
-    case 'wheel_large':
-      geo = createWheelLargeGeometry(def);
+    case 'wheel_single_large_right':
+      geo = createSingleWheelGeometry(def, 'right', true);
       break;
     case 'door':
       geo = createDoorGeometry(def);

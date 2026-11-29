@@ -105,7 +105,7 @@ export class VoxelGrid {
     return true;
   }
 
-  canPlaceBrick(voxels, ignoreBrickId = null, allowFloating = false, isWheel = false) {
+  canPlaceBrick(voxels, ignoreBrickId = null, allowFloating = false, isWheel = false, isDoor = false) {
     // Check collision
     for (const v of voxels) {
       // Must not be below ground
@@ -140,6 +140,11 @@ export class VoxelGrid {
         hasSupport = true;
         break;
       }
+    }
+
+    // Doors placed at the edge of blocks or vehicles are unconditionally supported
+    if (isDoor && (hasSupport || minLayer === 1)) {
+      return true;
     }
 
     return hasSupport;
