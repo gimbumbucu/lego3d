@@ -123,7 +123,7 @@ function createDoorGeometry(def) {
   const geometries = [];
   const bodyW = width * STUD_SPACING - 0.04;
   const bodyL = length * STUD_SPACING - 0.04;
-  const frameThick = 0.22;
+  const frameThick = 0.16;
 
   // Left frame column
   const colL = new THREE.BoxGeometry(bodyW, height, frameThick);
@@ -136,26 +136,28 @@ function createDoorGeometry(def) {
   geometries.push(colR);
 
   // Top frame header
-  const topHeader = new THREE.BoxGeometry(bodyW, 0.4, bodyL);
-  topHeader.translate(0, height - 0.2, 0);
+  const topH = 0.22;
+  const topHeader = new THREE.BoxGeometry(bodyW, topH, bodyL);
+  topHeader.translate(0, height - topH / 2, 0);
   geometries.push(topHeader);
 
   // Bottom threshold
-  const bottomThresh = new THREE.BoxGeometry(bodyW, 0.2, bodyL);
-  bottomThresh.translate(0, 0.1, 0);
+  const botH = 0.12;
+  const bottomThresh = new THREE.BoxGeometry(bodyW, botH, bodyL);
+  bottomThresh.translate(0, botH / 2, 0);
   geometries.push(bottomThresh);
 
   // Recessed door panel
-  const panelHeight = height - 0.6;
+  const panelHeight = height - (topH + botH);
   const panelLength = bodyL - frameThick * 2;
   const panel = new THREE.BoxGeometry(bodyW * 0.45, panelHeight, panelLength);
-  panel.translate(0, 0.2 + panelHeight / 2, 0);
+  panel.translate(0, botH + panelHeight / 2, 0);
   geometries.push(panel);
 
   // Door handle (knob)
-  const knob = new THREE.CylinderGeometry(0.08, 0.08, 0.16, 12);
+  const knob = new THREE.CylinderGeometry(0.06, 0.06, 0.12, 10);
   knob.rotateZ(Math.PI / 2);
-  knob.translate(bodyW * 0.32, height * 0.45, panelLength * 0.3);
+  knob.translate(bodyW * 0.28, height * 0.45, panelLength * 0.28);
   geometries.push(knob);
 
   // Top studs for connecting bricks on top
@@ -182,7 +184,7 @@ function createWindowGeometry(def) {
   const frameGeos = [];
   const bodyW = width * STUD_SPACING - 0.04;
   const bodyL = length * STUD_SPACING - 0.04;
-  const frameThick = 0.2;
+  const frameThick = 0.14;
 
   // Outer frame: left, right, top, bottom
   const colL = new THREE.BoxGeometry(bodyW, height, frameThick);
@@ -193,22 +195,26 @@ function createWindowGeometry(def) {
   colR.translate(0, height / 2, bodyL / 2 - frameThick / 2);
   frameGeos.push(colR);
 
-  const topH = new THREE.BoxGeometry(bodyW, 0.35, bodyL);
-  topH.translate(0, height - 0.175, 0);
-  frameGeos.push(topH);
+  const topH = 0.18;
+  const topHeader = new THREE.BoxGeometry(bodyW, topH, bodyL);
+  topHeader.translate(0, height - topH / 2, 0);
+  frameGeos.push(topHeader);
 
-  const botH = new THREE.BoxGeometry(bodyW, 0.35, bodyL);
-  botH.translate(0, 0.175, 0);
-  frameGeos.push(botH);
+  const botH = 0.14;
+  const bottomSill = new THREE.BoxGeometry(bodyW, botH, bodyL);
+  bottomSill.translate(0, botH / 2, 0);
+  frameGeos.push(bottomSill);
 
-  // Window mullions (cross bars on the frame)
-  const midH = new THREE.BoxGeometry(bodyW * 0.6, 0.12, bodyL - frameThick * 2);
-  midH.translate(0, height / 2, 0);
-  frameGeos.push(midH);
+  // Window mullions (cross bars on the frame) for length >= 2
+  if (length >= 2) {
+    const midH = new THREE.BoxGeometry(bodyW * 0.5, 0.08, bodyL - frameThick * 2);
+    midH.translate(0, height / 2, 0);
+    frameGeos.push(midH);
 
-  const midV = new THREE.BoxGeometry(bodyW * 0.6, height - 0.7, 0.12);
-  midV.translate(0, height / 2, 0);
-  frameGeos.push(midV);
+    const midV = new THREE.BoxGeometry(bodyW * 0.5, height - (topH + botH), 0.08);
+    midV.translate(0, height / 2, 0);
+    frameGeos.push(midV);
+  }
 
   // Top studs on the frame
   for (let ix = 0; ix < width; ix++) {
@@ -223,8 +229,8 @@ function createWindowGeometry(def) {
   const frameMerged = BufferGeometryUtils.mergeGeometries(frameGeos, false);
 
   // Group 1: Crystal-Clear Transparent Glass Pane
-  const paneGeo = new THREE.BoxGeometry(0.06, height - 0.7, bodyL - frameThick * 2);
-  paneGeo.translate(0, height / 2, 0);
+  const paneGeo = new THREE.BoxGeometry(0.06, height - (topH + botH), bodyL - frameThick * 2);
+  paneGeo.translate(0, botH + (height - (topH + botH)) / 2, 0);
 
   // Multi-material merge (true preserves groups so Group 0 = Frame, Group 1 = Glass)
   const merged = BufferGeometryUtils.mergeGeometries([frameMerged, paneGeo], true);
@@ -242,7 +248,7 @@ function createGlassPaneGeometry(def) {
   const bodyL = length * STUD_SPACING - 0.04;
 
   // Solid transparent glass slab
-  const glassBody = new THREE.BoxGeometry(bodyW * 0.3, height, bodyL);
+  const glassBody = new THREE.BoxGeometry(bodyW * 0.28, height, bodyL);
   glassBody.translate(0, height / 2, 0);
   geometries.push(glassBody);
 
@@ -269,13 +275,15 @@ function createWindshieldGeometry(def) {
   const bodyL = length * STUD_SPACING - 0.04;
 
   // Base 2x4 plate frame
-  const baseGeo = new THREE.BoxGeometry(bodyW, 0.3, bodyL);
-  baseGeo.translate(0, 0.15, 0);
+  const baseH = 0.2;
+  const baseGeo = new THREE.BoxGeometry(bodyW, baseH, bodyL);
+  baseGeo.translate(0, baseH / 2, 0);
   frameGeos.push(baseGeo);
 
   // Top header ridge
-  const headerGeo = new THREE.BoxGeometry(0.4, 0.22, bodyL);
-  headerGeo.translate(0, height - 0.11, 0);
+  const headerH = 0.16;
+  const headerGeo = new THREE.BoxGeometry(0.35, headerH, bodyL);
+  headerGeo.translate(0, height - headerH / 2, 0);
   frameGeos.push(headerGeo);
 
   // Top header studs (1x4 studs across the top ridge)
@@ -290,16 +298,16 @@ function createWindshieldGeometry(def) {
   // Group 1: Slanted transparent glass canopy
   const shape = new THREE.Shape();
   const halfW = bodyW / 2;
-  shape.moveTo(-halfW + 0.08, 0.3);
-  shape.lineTo(halfW - 0.08, 0.3);
-  shape.lineTo(0.2, height - 0.04);
-  shape.lineTo(-0.2, height - 0.04);
+  shape.moveTo(-halfW + 0.06, baseH);
+  shape.lineTo(halfW - 0.06, baseH);
+  shape.lineTo(0.18, height - 0.02);
+  shape.lineTo(-0.18, height - 0.02);
   shape.closePath();
 
-  const extrudeSettings = { steps: 1, depth: bodyL - 0.1, bevelEnabled: false };
+  const extrudeSettings = { steps: 1, depth: bodyL - 0.08, bevelEnabled: false };
   const canopyGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
   canopyGeo.rotateY(Math.PI / 2);
-  canopyGeo.translate(0, 0, -(bodyL - 0.1) / 2);
+  canopyGeo.translate(0, 0, -(bodyL - 0.08) / 2);
 
   // Multi-material merge
   const merged = BufferGeometryUtils.mergeGeometries([frameMerged, canopyGeo], true);
