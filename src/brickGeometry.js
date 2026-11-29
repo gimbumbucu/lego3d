@@ -316,42 +316,147 @@ function createWindshieldGeometry(def) {
 }
 
 /**
- * Generates geometry for 2x4 car wheel pair (chassis + 4 wheels with rubber tires)
+ * Generates geometry for single wheel on 1x2 brick (left or right side)
+ * Group 0 = Chassis + Hubcap + Studs
+ * Group 1 = Real Charcoal Rubber Tire (touches ground at y = 0)
  */
-function createWheelPairGeometry(def) {
+function createSingleWheelGeometry(def, side = 'left') {
   const { width, length, height } = def;
-  const geometries = [];
+  const chassisGeos = [];
+  const tireGeos = [];
+
   const bodyW = width * STUD_SPACING - 0.04;
   const bodyL = length * STUD_SPACING - 0.04;
 
-  // Central chassis box
+  // 1x2 Base chassis block
   const chassisGeo = new THREE.BoxGeometry(bodyW, height, bodyL);
   chassisGeo.translate(0, height / 2, 0);
-  geometries.push(chassisGeo);
+  chassisGeos.push(chassisGeo);
 
-  // 4 Wheels
-  const tireRadius = 0.62;
-  const tireWidth = 0.32;
-  const rimRadius = 0.38;
-  const rimWidth = 0.34;
-  const xOffset = bodyW / 2 + tireWidth / 2 + 0.05;
-  const zOffsets = [-1.1 * STUD_SPACING, 1.1 * STUD_SPACING];
+  // Top 1x2 studs
+  for (let iz = 0; iz < length; iz++) {
+    const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+    const studGeo = createStudGeometry(0, height, sz);
+    chassisGeos.push(studGeo);
+  }
 
-  zOffsets.forEach(z => {
-    [-xOffset, xOffset].forEach(x => {
-      // Rubber tire
-      const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 20);
-      tireGeo.rotateZ(Math.PI / 2);
-      tireGeo.translate(x, 0.42, z);
-      geometries.push(tireGeo);
+  // Wheel dimensions (perfect ground clearance: touches ground at y = 0)
+  const tireRadius = 0.50;
+  const tireWidth = 0.28;
+  const rimRadius = 0.30;
+  const rimWidth = 0.30;
+  const sign = side === 'left' ? -1 : 1;
+  const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.03);
+  const yPos = tireRadius; // exactly touches ground at y = 0!
 
-      // Hubcap / rim
-      const rimGeo = new THREE.CylinderGeometry(rimRadius, rimRadius, rimWidth, 16);
-      rimGeo.rotateZ(Math.PI / 2);
-      rimGeo.translate(x, 0.42, z);
-      geometries.push(rimGeo);
-    });
+  // Axle pin connecting chassis to wheel
+  const pinGeo = new THREE.CylinderGeometry(0.12, 0.12, tireWidth + 0.08, 12);
+  pinGeo.rotateZ(Math.PI / 2);
+  pinGeo.translate(sign * (bodyW / 2 + 0.06), yPos, 0);
+  chassisGeos.push(pinGeo);
+
+  // Wheel Hubcap / Rim (Group 0 - chassis color)
+  const rimGeo = new THREE.CylinderGeometry(rimRadius, rimRadius, rimWidth, 16);
+  rimGeo.rotateZ(Math.PI / 2);
+  rimGeo.translate(xPos, yPos, 0);
+  chassisGeos.push(rimGeo);
+
+  // Rubber Tire (Group 1 - real charcoal rubber)
+  const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 20);
+  tireGeo.rotateZ(Math.PI / 2);
+  tireGeo.translate(xPos, yPos, 0);
+  tireGeos.push(tireGeo);
+
+  const chassisMerged = BufferGeometryUtils.mergeGeometries(chassisGeos, false);
+  const tireMerged = BufferGeometryUtils.mergeGeometries(tireGeos, false);
+
+  const merged = BufferGeometryUtils.mergeGeometries([chassisMerged, tireMerged], true);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for 2x2 wheel axle pair (Left & Right wheels on 2x2 base)
+ * Group 0 = Chassis + Hubcaps + Studs
+ * Group 1 = Real Charcoal Rubber Tires (touches ground at y = 0)
+ */
+function createWheelAxleGeometry(def) {
+  const { width, length, height } = def;
+  const chassisGeos = [];
+  const tireGeos = [];
+
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // 2x2 Chassis block
+  const chassisGeo = new THREE.BoxGeometry(bodyW, height, bodyL);
+  chassisGeo.translate(0, height / 2, 0);
+  chassisGeos.push(chassisGeo);
+
+  // Top 2x2 studs
+  for (let ix = 0; ix < width; ix++) {
+    for (let iz = 0; iz < length; iz++) {
+      const sx = (ix - (width - 1) / 2) * STUD_SPACING;
+      const sz = (iz - (length - 1) / 2) * STUD_SPACING;
+      const studGeo = createStudGeometry(sx, height, sz);
+      chassisGeos.push(studGeo);
+    }
+  }
+
+  // Wheels on Left and Right sides
+  const tireRadius = 0.50;
+  const tireWidth = 0.28;
+  const rimRadius = 0.30;
+  const rimWidth = 0.30;
+  const yPos = tireRadius; // touches ground at y = 0
+
+  [-1, 1].forEach(sign => {
+    const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.03);
+
+    // Axle pin
+    const pinGeo = new THREE.CylinderGeometry(0.12, 0.12, tireWidth + 0.08, 12);
+    pinGeo.rotateZ(Math.PI / 2);
+    pinGeo.translate(sign * (bodyW / 2 + 0.06), yPos, 0);
+    chassisGeos.push(pinGeo);
+
+    // Rim
+    const rimGeo = new THREE.CylinderGeometry(rimRadius, rimRadius, rimWidth, 16);
+    rimGeo.rotateZ(Math.PI / 2);
+    rimGeo.translate(xPos, yPos, 0);
+    chassisGeos.push(rimGeo);
+
+    // Tire
+    const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 20);
+    tireGeo.rotateZ(Math.PI / 2);
+    tireGeo.translate(xPos, yPos, 0);
+    tireGeos.push(tireGeo);
   });
+
+  const chassisMerged = BufferGeometryUtils.mergeGeometries(chassisGeos, false);
+  const tireMerged = BufferGeometryUtils.mergeGeometries(tireGeos, false);
+
+  const merged = BufferGeometryUtils.mergeGeometries([chassisMerged, tireMerged], true);
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * Generates geometry for 2x4 car wheel chassis (4 wheels: front & rear, left & right)
+ * Group 0 = Chassis + Hubcaps + Studs
+ * Group 1 = Real Charcoal Rubber Tires (touches ground at y = 0)
+ */
+function createWheelChassisGeometry(def) {
+  const { width, length, height } = def;
+  const chassisGeos = [];
+  const tireGeos = [];
+
+  const bodyW = width * STUD_SPACING - 0.04;
+  const bodyL = length * STUD_SPACING - 0.04;
+
+  // 2x4 Chassis block
+  const chassisGeo = new THREE.BoxGeometry(bodyW, height, bodyL);
+  chassisGeo.translate(0, height / 2, 0);
+  chassisGeos.push(chassisGeo);
 
   // Top 2x4 studs
   for (let ix = 0; ix < width; ix++) {
@@ -359,11 +464,43 @@ function createWheelPairGeometry(def) {
       const sx = (ix - (width - 1) / 2) * STUD_SPACING;
       const sz = (iz - (length - 1) / 2) * STUD_SPACING;
       const studGeo = createStudGeometry(sx, height, sz);
-      geometries.push(studGeo);
+      chassisGeos.push(studGeo);
     }
   }
 
-  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  // 4 Wheels
+  const tireRadius = 0.50;
+  const tireWidth = 0.28;
+  const rimRadius = 0.30;
+  const rimWidth = 0.30;
+  const yPos = tireRadius; // touches ground at y = 0
+  const zOffsets = [-1.0 * STUD_SPACING, 1.0 * STUD_SPACING];
+
+  zOffsets.forEach(z => {
+    [-1, 1].forEach(sign => {
+      const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.03);
+
+      const pinGeo = new THREE.CylinderGeometry(0.12, 0.12, tireWidth + 0.08, 12);
+      pinGeo.rotateZ(Math.PI / 2);
+      pinGeo.translate(sign * (bodyW / 2 + 0.06), yPos, z);
+      chassisGeos.push(pinGeo);
+
+      const rimGeo = new THREE.CylinderGeometry(rimRadius, rimRadius, rimWidth, 16);
+      rimGeo.rotateZ(Math.PI / 2);
+      rimGeo.translate(xPos, yPos, z);
+      chassisGeos.push(rimGeo);
+
+      const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 20);
+      tireGeo.rotateZ(Math.PI / 2);
+      tireGeo.translate(xPos, yPos, z);
+      tireGeos.push(tireGeo);
+    });
+  });
+
+  const chassisMerged = BufferGeometryUtils.mergeGeometries(chassisGeos, false);
+  const tireMerged = BufferGeometryUtils.mergeGeometries(tireGeos, false);
+
+  const merged = BufferGeometryUtils.mergeGeometries([chassisMerged, tireMerged], true);
   merged.computeVertexNormals();
   return merged;
 }
@@ -373,43 +510,49 @@ function createWheelPairGeometry(def) {
  */
 function createWheelLargeGeometry(def) {
   const { width, length, height } = def;
-  const geometries = [];
+  const chassisGeos = [];
+  const tireGeos = [];
+
   const bodyW = width * STUD_SPACING - 0.04;
   const bodyL = length * STUD_SPACING - 0.04;
 
-  // Central chassis box
   const chassisGeo = new THREE.BoxGeometry(bodyW, height, bodyL);
   chassisGeo.translate(0, height / 2, 0);
-  geometries.push(chassisGeo);
+  chassisGeos.push(chassisGeo);
 
-  // 2 Large rugged wheels on left & right
-  const tireRadius = 0.85;
-  const tireWidth = 0.45;
-  const xOffset = bodyW / 2 + tireWidth / 2 + 0.06;
-
-  [-xOffset, xOffset].forEach(x => {
-    const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 24);
-    tireGeo.rotateZ(Math.PI / 2);
-    tireGeo.translate(x, 0.55, 0);
-    geometries.push(tireGeo);
-
-    const rimGeo = new THREE.CylinderGeometry(tireRadius * 0.55, tireRadius * 0.55, tireWidth + 0.02, 16);
-    rimGeo.rotateZ(Math.PI / 2);
-    rimGeo.translate(x, 0.55, 0);
-    geometries.push(rimGeo);
-  });
-
-  // Top 2x2 studs
   for (let ix = 0; ix < width; ix++) {
     for (let iz = 0; iz < length; iz++) {
       const sx = (ix - (width - 1) / 2) * STUD_SPACING;
       const sz = (iz - (length - 1) / 2) * STUD_SPACING;
       const studGeo = createStudGeometry(sx, height, sz);
-      geometries.push(studGeo);
+      chassisGeos.push(studGeo);
     }
   }
 
-  const merged = BufferGeometryUtils.mergeGeometries(geometries, false);
+  // 2 Large rugged wheels (touches ground at y = 0)
+  const tireRadius = 0.60;
+  const tireWidth = 0.38;
+  const rimRadius = 0.34;
+  const yPos = tireRadius;
+
+  [-1, 1].forEach(sign => {
+    const xPos = sign * (bodyW / 2 + tireWidth / 2 + 0.04);
+
+    const rimGeo = new THREE.CylinderGeometry(rimRadius, rimRadius, tireWidth + 0.02, 16);
+    rimGeo.rotateZ(Math.PI / 2);
+    rimGeo.translate(xPos, yPos, 0);
+    chassisGeos.push(rimGeo);
+
+    const tireGeo = new THREE.CylinderGeometry(tireRadius, tireRadius, tireWidth, 24);
+    tireGeo.rotateZ(Math.PI / 2);
+    tireGeo.translate(xPos, yPos, 0);
+    tireGeos.push(tireGeo);
+  });
+
+  const chassisMerged = BufferGeometryUtils.mergeGeometries(chassisGeos, false);
+  const tireMerged = BufferGeometryUtils.mergeGeometries(tireGeos, false);
+
+  const merged = BufferGeometryUtils.mergeGeometries([chassisMerged, tireMerged], true);
   merged.computeVertexNormals();
   return merged;
 }
@@ -825,8 +968,22 @@ export function getBrickGeometry(brickDefId) {
     case 'cylinder':
       geo = createCylinderBrickGeometry(def);
       break;
+    case 'wheel_single_left':
+      geo = createSingleWheelGeometry(def, 'left');
+      break;
+    case 'wheel_single_right':
+      geo = createSingleWheelGeometry(def, 'right');
+      break;
+    case 'wheel_axle_2x2':
     case 'wheel':
-      geo = createWheelBaseGeometry(def);
+      geo = createWheelAxleGeometry(def);
+      break;
+    case 'wheel_chassis_2x4':
+    case 'wheel_pair':
+      geo = createWheelChassisGeometry(def);
+      break;
+    case 'wheel_large':
+      geo = createWheelLargeGeometry(def);
       break;
     case 'door':
       geo = createDoorGeometry(def);
@@ -839,12 +996,6 @@ export function getBrickGeometry(brickDefId) {
       break;
     case 'glass':
       geo = createGlassPaneGeometry(def);
-      break;
-    case 'wheel_pair':
-      geo = createWheelPairGeometry(def);
-      break;
-    case 'wheel_large':
-      geo = createWheelLargeGeometry(def);
       break;
     case 'car_door_left':
       geo = createCarDoorGeometry(def, 'left');

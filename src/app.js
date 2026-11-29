@@ -22,7 +22,7 @@ import {
   VoxelGrid,
   LAYER_HEIGHT
 } from './gridSnapper.js';
-import { BrickInstance, createLegoMaterial, createLegoGlassMaterial } from './brickInstance.js';
+import { BrickInstance, createLegoMaterial, createLegoGlassMaterial, createLegoTireMaterial } from './brickInstance.js';
 import { soundEngine } from './soundEngine.js';
 import { PRESET_MODELS } from './presets.js';
 import { renderBrickSvg } from './brickSvgRenderer.js';
@@ -188,9 +188,11 @@ export class BrickStudioApp {
     });
 
     if (geo.groups && geo.groups.length > 1) {
-      // Multi-material ghost: Frame (Material 0) + Transparent Glass (Material 1)
-      const glassMat = createLegoGlassMaterial();
-      this.ghostMesh = new THREE.Mesh(geo, [ghostMat, glassMat]);
+      // Multi-material ghost: Primary (Material 0) + Secondary (Tire or Glass)
+      const secondaryMat = def.type.includes('wheel')
+        ? createLegoTireMaterial()
+        : createLegoGlassMaterial();
+      this.ghostMesh = new THREE.Mesh(geo, [ghostMat, secondaryMat]);
     } else if (def.type === 'glass') {
       this.ghostMesh = new THREE.Mesh(geo, createLegoGlassMaterial());
     } else {

@@ -28,6 +28,17 @@ export function createLegoGlassMaterial() {
 }
 
 /**
+ * Creates real charcoal rubber tire material for vehicle wheels
+ */
+export function createLegoTireMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(0x1a1d22), // Real Lego Rubber Tire Charcoal Black
+    roughness: 0.88,
+    metalness: 0.08
+  });
+}
+
+/**
  * Creates plastic material for a given Lego color
  */
 export function createLegoMaterial(colorDef, options = {}) {
@@ -67,10 +78,12 @@ export class BrickInstance {
     let mat;
 
     if (geo.groups && geo.groups.length > 1) {
-      // Multi-material: Group 0 is Frame, Group 1 is Transparent Glass!
+      // Multi-material: Group 0 is Body/Frame, Group 1 is Secondary (Tire or Glass)
       const frameMat = createLegoMaterial(this.colorDef);
-      const glassMat = createLegoGlassMaterial();
-      mat = [frameMat, glassMat];
+      const secondaryMat = this.def.type.includes('wheel')
+        ? createLegoTireMaterial()
+        : createLegoGlassMaterial();
+      mat = [frameMat, secondaryMat];
     } else if (this.def.type === 'glass') {
       mat = createLegoGlassMaterial();
     } else {

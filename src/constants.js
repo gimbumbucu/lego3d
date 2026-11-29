@@ -70,7 +70,10 @@ export const BRICK_DEFINITIONS = [
   { id: 'windshield_2x4', name: '2×4 자동차 투명 앞유리', category: 'doors_windows', width: 2, length: 4, height: BRICK_HEIGHT, type: 'windshield' },
 
   // Vehicle & Wheels (자동차 / 바퀴 부품)
-  { id: 'wheel_pair_2x4', name: '2×4 자동차 바퀴 세트', category: 'vehicle', width: 2, length: 4, height: BRICK_HEIGHT, type: 'wheel_pair' },
+  { id: 'wheel_left_1x2', name: '1×2 좌측 단일 바퀴', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'wheel_single_left' },
+  { id: 'wheel_right_1x2', name: '1×2 우측 단일 바퀴', category: 'vehicle', width: 1, length: 2, height: BRICK_HEIGHT, type: 'wheel_single_right' },
+  { id: 'wheel_base_2x2', name: '2×2 표준 차축 바퀴 (좌우 한쌍)', category: 'vehicle', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel_axle_2x2' },
+  { id: 'wheel_pair_2x4', name: '2×4 4륜 자동차 섀시 세트', category: 'vehicle', width: 2, length: 4, height: BRICK_HEIGHT, type: 'wheel_chassis_2x4' },
   { id: 'wheel_large_2x2', name: '2×2 대형 오프로드 휠', category: 'vehicle', width: 2, length: 2, height: BRICK_HEIGHT, type: 'wheel_large' },
   { id: 'car_door_left_1x3', name: '1×3 자동차 좌측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_left' },
   { id: 'car_door_right_1x3', name: '1×3 자동차 우측 문', category: 'vehicle', width: 1, length: 3, height: BRICK_HEIGHT * 2, type: 'car_door_right' },
