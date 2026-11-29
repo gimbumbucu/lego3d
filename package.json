@@ -7,7 +7,8 @@
     "dev": "vite --host --port 5173",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "deploy.bat"
+    "deploy": "cmd /c deploy.bat",
+    "deplay": "cmd /c deploy.bat"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
